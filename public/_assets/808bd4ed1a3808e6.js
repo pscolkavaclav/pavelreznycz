@@ -1,0 +1,10 @@
+(globalThis["webpackChunk_canva_web"] = globalThis["webpackChunk_canva_web"] || []).push([[1677],{
+
+/***/ 298507:
+(function(_,__,__webpack_require__){__webpack_require__.n_x=__webpack_require__.n;const __web_req__=__webpack_require__;__web_req__(646335);__web_req__(721427);globalThis._5f74ec40302898c5a55451c9fbd04240=globalThis._5f74ec40302898c5a55451c9fbd04240||{};(function(__c){var dU=__c.dU;var JW,B2d,C2d,D2d,E2d,F2d,G2d,H2d,I2d,J2d;JW=function(a){return{uz:__c.PT(1,a),x_:__c.IT(2,__c.$T("TextAttributes"))}};B2d=function(a,b){b={...A2d,"font-family":b??__c.Oh.yb["font-family"],color:"#000000"};switch(a){case 1:return{uz:1,x_:b};case 2:return{uz:2,x_:b};case 3:return{uz:3,x_:b};case 4:return{uz:4,x_:b,format:1};default:throw Error(`Unsupported signature field type: ${a}`);}};C2d=dU(__c.LT.of({fullName:__c.QT(2),color:__c.QT(3,/^#[0-9a-fA-F]{6}$/)},__c.LT.Sr(1)));
+D2d={QXa:__c.ET(1,1,0,__c.cU(C2d))};E2d=dU(JW(1));F2d=dU(JW(2));G2d=dU(JW(3));H2d={...JW(4),format:__c.GT(__c.TT(3,1,2,3),1)};I2d={Aob:__c.QT(1),fe:__c.iU(2,{uz:void 0},E2d,F2d,G2d,dU(H2d))};J2d={document:__c.LT.of(D2d),C:__c.LT.of(I2d)};__c.QKd=__c.jU(J2d);var A2d={"font-weight":void 0,"font-style":void 0,"font-kerning":void 0,"font-feature-liga":void 0,"font-feature-clig":void 0,"font-feature-calt":void 0,"font-size-modifier":void 0,"vertical-align":void 0,"fill-id":void 0,decoration:void 0,strikethrough:void 0,kerning:void 0,link:void 0,"start-us":void 0,"font-size":void 0,leading:void 0,spacing:void 0,"margin-block-end":void 0,direction:void 0,tracking:void 0,"text-transform":void 0,"text-align":void 0,"head-indent":void 0,"list-marker":void 0,"list-level":void 0,
+"list-number-set":void 0,style:void 0,semantics:void 0},K2d=()=>({QXa:new Map});__c.hLd={L1c:1,P1c:{I1c:1,A3c:2,X5c:3},X4c:{i1c:1,V2c:2,z2c:3,H1c:4},B6a:K2d,Ri:()=>({F$c(a){var b=new Map(a.QXa);return{data:{C:{Aob:a.Aob,fe:B2d(a.type,a.pLa)},document:{...K2d(),QXa:b}},L:{width:144,height:66}}}}),zd:__c.QKd};
+}).call(globalThis,globalThis._5f74ec40302898c5a55451c9fbd04240);})
+
+}])
+//# sourceMappingURL=sourcemaps/808bd4ed1a3808e6.js.map

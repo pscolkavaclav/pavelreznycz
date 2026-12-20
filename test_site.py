@@ -1,0 +1,52 @@
+import json
+import re
+import unittest
+from collections import Counter
+
+from content_db import (PREFIX, ROOT, SOURCE, connect, document, initialize,
+                        render, set_hidden)
+
+
+class SiteTest(unittest.TestCase):
+    def setUp(self):
+        self.db = connect(":memory:")
+        self.addCleanup(self.db.close)
+        initialize(self.db)
+
+    def test_complete_document(self):
+        counts = Counter(row[0] for row in self.db.execute("SELECT section FROM items"))
+        self.assertEqual(counts, dict(role=36, aktivity=6, oceneni=9,
+                                      tisk=19, media=6, terminy=66))
+        payload = render(self.db).decode().split(PREFIX)[1]
+        encoded, _ = json.JSONDecoder().raw_decode(payload)
+        self.assertEqual(json.loads(encoded), json.loads(SOURCE))
+
+    def test_local_files(self):
+        paths = set(re.findall(r"_assets/[a-zA-Z0-9_./-]+", SOURCE))
+        self.assertGreater(len(paths), 180)
+        for path in paths:
+            self.assertGreater((ROOT / "public" / path).stat().st_size, 0)
+
+    def test_hide_and_restore(self):
+        original = document(self.db)
+        rows = list(self.db.execute("SELECT * FROM items"))
+        for row in rows:
+            set_hidden(self.db, row["id"], True)
+        initialize(self.db)
+        hidden = json.dumps(document(self.db))
+        for row in rows:
+            for element in json.loads(row["elements"]).values():
+                self.assertNotIn(element["_"], hidden)
+            set_hidden(self.db, row["id"], False)
+        self.assertEqual(document(self.db), original)
+        with self.assertRaises(ValueError):
+            set_hidden(self.db, 900, True)
+
+    def test_one_date(self):
+        first = self.db.execute("SELECT * FROM items WHERE section='terminy' ORDER BY id").fetchone()
+        set_hidden(self.db, first["id"], True)
+        expected = json.loads(SOURCE)
+        before = expected["page"]["A"]["A"][first["page"]]["E"]
+        after = document(self.db)["page"]["A"]["A"][first["page"]]["E"]
+        self.assertEqual([e["_"] for e in after], [e["_"] for e in before if e != before[1]])
+        self.assertEqual(sorted(e["A"] for e in after), sorted(e["A"] for e in before)[:-1])
