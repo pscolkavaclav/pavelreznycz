@@ -172,7 +172,8 @@ def html_vzdelani(vzdelani):
     radky = []
     for v in vzdelani:
         zacatek, konec = v['od'], v['do'] or do_roku
-        radky.append(f'<li style="--od:{(zacatek - od_roku) / rozsah:.4f};--delka:{max(konec - zacatek, 1) / rozsah:.4f}">'
+        dosud = ' class="dosud"' if not v['do'] and len(re.findall(r'\d{4}', v['obdobi'])) < 2 and konec == do_roku else ''
+        radky.append(f'<li{dosud} style="--od:{(zacatek - od_roku) / rozsah:.4f};--delka:{max(konec - zacatek, 1) / rozsah:.4f}">'
                      f'<div><b>{v["obor"]}</b><span>{v["skola"]}</span></div><i>{v["obdobi"]}</i></li>')
     osa = ''.join(f'<li style="--od:{(r - od_roku) / rozsah:.4f}">{r}</li>' for r in range(od_roku, do_roku, 4))
     return f'<ol class="roll">{"".join(radky)}</ol><ol class="osa" aria-hidden="true">{osa}</ol>'
@@ -186,7 +187,12 @@ def zaklad(nazev):
     return re.sub(r'\s*\(.*?\)', '', nazev)
 
 
-def html_terminy(terminy):
+def fotky_kusu(role):
+    """Fotografie z inscenací, které jsou zároveň mezi rolemi."""
+    return {zaklad(re.sub(r'<.*?>', '', r['titul']).replace('\u00a0', ' ')): r['foto'] for r in reversed(role)}
+
+
+def html_terminy(terminy, fotky):
     mesice = []
     for (rok, mesic), skupina in groupby(terminy, key=lambda t: (t['kdy'].year, t['kdy'].month)):
         radky = []
@@ -199,7 +205,9 @@ def html_terminy(terminy):
             else:
                 predmet = quote(f'{t["prosty"]}, {k.day}. {k.month}. {k.year} v {k:%H:%M}')
                 akce = odkaz(f'mailto:{MAIL}?subject={predmet}', 'Zeptat se', 'tlacitko obrys')
-            radky.append(f'<li data-kdy="{k:%Y-%m-%dT%H:%M}" data-kus="{escape(zaklad(t["prosty"]), quote=True)}">'
+            foto = fotky.get(zaklad(t['prosty']))
+            foto = f' data-foto="img/foto/{foto}-s.avif"' if foto else ''
+            radky.append(f'<li{foto} data-kdy="{k:%Y-%m-%dT%H:%M}" data-kus="{escape(zaklad(t["prosty"]), quote=True)}">'
                          f'<time datetime="{k:%Y-%m-%dT%H:%M}"><b>{k.day}</b><span>{DNY[k.weekday()]} <br>{k.hour}:{k:%M}</span></time>'
                          f'<strong>{t["nazev"]}</strong>{akce}</li>')
         mesice.append(f'<section><h3>{MESICE[mesic]} <span>{rok}</span></h3><ol>{"".join(radky)}</ol></section>')
@@ -290,7 +298,7 @@ def sestav(db):
         aktivity=html_aktivity(d['aktivity']), oceneni=html_oceneni(d['oceneni']),
         thalie=vyrez('thalie', 'Pavel Režný s křišťálovou Cenou Thálie přes rameno'),
         tisk=html_tisk(d['tisk']), media=html_media(d['media']),
-        terminy=html_terminy(d['terminy']) or '<p>Momentálně nejsou vypsané žádné termíny.</p>',
+        terminy=html_terminy(d['terminy'], fotky_kusu(d['role'])) or '<p>Momentálně nejsou vypsané žádné termíny.</p>',
         nabidka=odstavce([nabidka[-1], nabidka[0].lstrip('“').replace('emailem', 'e-mailem'), nabidka[1].rstrip('„')]),
         foto_nabidka=obrazek('nabidka', 'Pavel Režný zpívá na koncertě', '(max-width: 900px) 100vw, 60vw'),
         foto_kontakt=obrazek('kontakt', 'Ruce Pavla Režného na klaviatuře klavíru', '(max-width: 900px) 100vw, 50vw'),

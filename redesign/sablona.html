@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pavel Režný | Herec, zpěvák a dirigent</title>
 <meta name="description" content="Pavel Režný, muzikálový herec Divadla J. K. Tyla v Plzni a držitel Ceny Thálie. Role, termíny představení, vstupenky, rozhovory a kontakt.">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#0a0c11">
 <meta property="og:title" content="Pavel Režný">
 <meta property="og:description" content="Herec, zpěvák a dirigent. Držitel Ceny Thálie.">
 <meta property="og:type" content="profile">
@@ -15,6 +15,7 @@
 <link rel="preload" href="fonts/anybody-ext.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="img/portret.webp" as="image">
 <link rel="modulepreload" href="js/jeviste.js">
+<link rel="modulepreload" href="js/harmonika.js">
 <link rel="modulepreload" href="vendor/three.js">
 <link rel="stylesheet" href="css/styl.css">
 <script type="application/ld+json">$ld</script>
@@ -46,19 +47,19 @@
 </div>
 
 <header id="uvod">
-<h1>Pavel <br>Režný</h1>
+<h1 aria-label="Pavel Režný"><span class="slovo">PAVEL</span> <span class="slovo">REŽNÝ</span></h1>
 <img class="nahradni" src="img/portret.webp" width="1554" height="1500" alt="" fetchpriority="high">
-<div class="reflektory" role="group" aria-label="Tři reflektory, tři profese">
-<button type="button" aria-pressed="true" data-lampa="herec">Herec</button>
-<button type="button" aria-pressed="true" data-lampa="zpevak">Zpěvák</button>
-<button type="button" aria-pressed="true" data-lampa="dirigent">Dirigent</button>
+<div class="profese" role="group" aria-label="Co má světlo kreslit">
+<button type="button" aria-pressed="false" data-rezim="herec">Herec</button>
+<button type="button" aria-pressed="false" data-rezim="zpevak">Zpěvák</button>
+<button type="button" aria-pressed="true" data-rezim="dirigent">Dirigent</button>
 </div>
 <div class="nejblizsi"><span>Nejbližší představení</span>$nejblizsi</div>
 </header>
 
 <main>
 <section id="bio">
-<figure>$foto_bio</figure>
+<figure class="svitilna">$foto_bio</figure>
 <div class="text">
 <h2>Bio</h2>
 <blockquote>„$citat“</blockquote>
@@ -83,10 +84,12 @@ $vzdelani
 <p class="titul"></p>
 <p class="scena"></p>
 </div>
-<div class="ovladani">
+<div class="lista-roli">
 <button type="button" data-krok="-1" aria-label="Předchozí role"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M46 12H3M13 2 3 12l10 10"/></svg></button>
 <button type="button" data-krok="1" aria-label="Další role"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h43M35 2l10 10-10 10"/></svg></button>
+<button type="button" class="ztlumit" aria-pressed="true">Zvuk kláves</button>
 </div>
+<div class="klaviatura" role="slider" tabindex="0" aria-label="Výběr role na klaviatuře" aria-valuemin="1" aria-valuemax="$pocet_roli" aria-valuenow="1"></div>
 </div>
 </div>
 <div class="soupis" id="soupis">
@@ -130,18 +133,21 @@ $media
 <section id="program">
 <div class="hlava">
 <h2>Termíny</h2>
+<div class="filtr">
 <label for="kus">Představení</label>
 <select id="kus"><option value="">Všechna představení</option></select>
 <button type="button" id="minule" aria-pressed="false" hidden></button>
+</div>
 </div>
 <div class="kalendar">
 $terminy
 <p class="prazdno" hidden>Pro tento výběr není vypsaný žádný další termín.</p>
 </div>
+<img class="prulet" alt="" hidden>
 </section>
 
 <section id="nabidka">
-<figure>$foto_nabidka</figure>
+<figure class="svitilna">$foto_nabidka</figure>
 <div class="text">
 <h2>Nabídka</h2>
 $nabidka
@@ -151,9 +157,9 @@ $nabidka
 </main>
 
 <footer id="kontakt">
-<div class="dekovacka"><h2>Kontakt</h2></div>
+<div class="dekovacka"><h2>Kontakt</h2><button type="button" class="tlacitko hodit">Hodit karafiát na jeviště</button></div>
 <div class="spojeni">
-$foto_kontakt
+<figure class="svitilna">$foto_kontakt</figure>
 <div>
 <p class="jmeno">Pavel Režný</p>
 <a class="mail" href="mailto:$mail">$mail</a>
