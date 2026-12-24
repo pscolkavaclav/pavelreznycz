@@ -1,8 +1,12 @@
 # Pavel Režný
 
-Lokální kopie jednostránkového webu https://pavelrezny.cz/ s původním exportem z Canvy a správou viditelnosti položek v SQLite.
+[Veřejný web](https://pscolkavaclav.github.io/pavlik-test/) používá přímo `index.html`, `style.css` a fotografie z `public/_assets/media/`. GitHub Pages publikuje kořen větve `main`. Soubor `.nojekyll` umožňuje načítat i složky s podtržítkem.
 
-## Spuštění
+## Úpravy webu
+
+Šablona je v `page.html`. Po změně šablony nebo viditelnosti položek v SQLite spusťte `python3 build.py` a publikujte aktualizovaný `index.html`. Pro náhled otevřete tento soubor v prohlížeči. Databáze je lokální, sestavení v nové kopii bez databáze použije všechny výchozí položky. Skrytí položek nezajišťuje soukromí zdrojových dat.
+
+## Původní lokální verze
 
 Stačí Python 3.10 nebo novější s podporou SQLite. V kořeni repozitáře spusťte
 

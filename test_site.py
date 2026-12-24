@@ -50,3 +50,17 @@ class SiteTest(unittest.TestCase):
         after = document(self.db)["page"]["A"]["A"][first["page"]]["E"]
         self.assertEqual([e["_"] for e in after], [e["_"] for e in before if e != before[1]])
         self.assertEqual(sorted(e["A"] for e in after), sorted(e["A"] for e in before)[:-1])
+
+    def test_pages(self):
+        from build import build
+        html = build(self.db)
+        self.assertIn('<h1>Pavel', html)
+        self.assertNotIn('<script', html)
+        self.assertTrue((ROOT / '.nojekyll').is_file())
+        for path in re.findall(r'(?:src|href)="(?!https?:|mailto:|#)([^"]+)"', html):
+            self.assertTrue((ROOT / path).is_file(), path)
+        dates = re.findall(r'<time datetime="([^"]+)"', html)
+        self.assertEqual(len(dates), 66)
+        self.assertEqual(dates, sorted(dates))
+        set_hidden(self.db, 77, True)
+        self.assertEqual(build(self.db).count('<time '), 65)
