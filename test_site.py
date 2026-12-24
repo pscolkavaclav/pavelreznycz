@@ -64,3 +64,23 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(dates, sorted(dates))
         set_hidden(self.db, 77, True)
         self.assertEqual(build(self.db).count('<time '), 65)
+
+    def test_portfolio_sections(self):
+        from build import build
+        from html import unescape
+        html = build(self.db)
+        sections = dict(re.findall(r'<section id="(\w+)">(.*?)</section>', html, re.S))
+        for key, count in dict(vzdelani=5, role=36, aktivity=6, oceneni=9,
+                               tisk=19, media=6, program=66).items():
+            self.assertEqual(sections[key].count('<article>'), count, key)
+        self.assertIn('Domluvit spolupráci', sections['nabidka'])
+        self.assertIn('CrossFit', sections['bio'])
+        self.assertIn('<video controls', sections['media'])
+        self.assertEqual(sections['role'].count('<img '), 36)
+        originals = json.dumps(json.loads(SOURCE)['page']['A']['A'])
+        for url in set(re.findall(r'https?://[^" ]+', originals)):
+            self.assertIn(f'href="{url}"', unescape(html))
+        for anchor in re.findall(r'href="#([^"]+)"', html):
+            self.assertIn(f'id="{anchor}"', html)
+        set_hidden(self.db, 76, True)
+        self.assertNotIn('<video', build(self.db))

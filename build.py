@@ -40,44 +40,106 @@ def schedule(events):
     return ''.join(result).replace('<details>', '<details open>', 1)
 
 
+def clean(text):
+    return escape(text.strip().replace('Mamma mia!', 'Mamma Mia!').replace(' - ', ' – ')
+                  .replace('cenu thálie', 'Cenu Thálie')
+                  .replace('širší nominace', 'Širší nominace')
+                  .replace('muzikál- redakční', 'muzikál – redakční')
+                  .replace('divadla josefa kajetána tyla v plzni', 'Divadla Josefa Kajetána Tyla v Plzni')
+                  .replace('mimořádný mělecký', 'mimořádný umělecký')
+                  .replace('(Andílci Plzeň,', '(Andílci Plzeň),'))
+
+
+def paragraphs(lines):
+    return ''.join(f'<p>{clean(line)}</p>' for line in lines)
+
+
+def photo(elements):
+    for identifier in re.findall(r'"A\?": "d", "A": "(MA[\w-]+)"', elements):
+        path = f'photos/{identifier}.webp'
+        if (ROOT / path).is_file():
+            return f'<img src="{path}" loading="lazy" decoding="async" alt="">'
+    raise ValueError('Chybí fotografie položky')
+
+
+def gallery(items, limit, label):
+    def grid(cards):
+        return '<div class="grid">' + '\n'.join(cards) + '</div>'
+    rest = items[limit:]
+    return grid(items[:limit]) + (group(f'{label} ({len(rest)})', grid(rest)) if rest else '')
+
+
 def build(db):
+    source = json.loads(SOURCE)['page']
+    pages = source['A']['A']
     sections = defaultdict(list)
     events = []
     for row in db.execute('SELECT * FROM items WHERE deleted_at IS NULL ORDER BY id'):
-        elements = json.loads(row['elements'])
-        lines = [escape(t) for e in elements.values() for t in texts(e) if t != 'Read more']
+        elements = json.loads(row['elements']).values()
+        lines = [clean(t) for e in elements for t in texts(e) if t != 'Read more']
         urls = re.findall(r'https?://[^" ]+', row['elements'])
         url = urls[0] if urls else ''
         section = row['section']
         if section == 'terminy':
             date, name, label = lines
-            if label == 'Vstupenky' and not url:
-                label = 'Bez odkazu'
+            if label in ('Vstupenky', 'Info') and not url:
+                url, label = '#kontakt', 'Zeptat se'
             events.append((datetime.strptime(date, '%d.%m.%Y, %H:%M'), name, link(url, label)))
             continue
         if section == 'role':
             year, role, venue = lines
-            item = entry(role, f'{year} · {venue}')
-        elif section == 'aktivity':
-            item = entry(lines[-1], '<br>'.join(lines[:-1]))
+            item = f'<article>{photo(row["elements"])}<h3>{role}</h3><small>{year} · {venue}</small></article>'
+            sections[section].append((int(year), item))
+            continue
+        if section == 'aktivity':
+            works = ''.join(f'<li>{line}</li>' for line in lines[:-1])
+            item = f'<article>{photo(row["elements"])}<h3>{lines[-1]}</h3><ul>{works}</ul></article>'
         elif section == 'oceneni':
             item = entry(lines[0], ' '.join(lines[1:]))
         elif section == 'tisk':
-            item = entry(link(url, lines[-2]), lines[-1])
+            related = ''.join(link(u, 'Další recenze' if 'recenze-' in u else 'Web magazínu')
+                              for u in urls[1:])
+            item = (f'<article>{photo(row["elements"])}<small>{lines[-1]}</small>'
+                    f'<h3>{link(url, lines[-2])}</h3><p>{" ".join(lines[:-2])}</p>{related}</article>')
         elif section == 'media':
-            item = entry(link(url, escape(row['label'])), 'Záznam')
+            description = next(e['c'][0] for e in elements
+                               if e['A?'] == 'H' and e['c'][0]['A?'] == 'K')
+            title = clean(row['label']).replace('prostějovský', 'Prostějovský')
+            title = title[0].upper() + title[1:]
+            video = source['F'][0]
+            if video['id'] in row['elements']:
+                visual = (f'<video controls playsinline preload="none" aria-label="{title}" '
+                          f'poster="public/{video["posterframes"][0]["A"]}" '
+                          f'src="public/{video["files"][0]["url"]}"></video>')
+            else:
+                visual = photo(row['elements'])
+            item = (f'<article>{visual}<div><h3>{title}</h3>{paragraphs(texts(description))}'
+                    f'{link(url, "Přejít na záznam")}</div></article>')
         sections[section].append(item)
 
-    pages = json.loads(SOURCE)['page']['A']['A']
-    bio = [escape(t) for e in pages[1]['E'] for t in texts(e)]
+    def page_text(number):
+        return [t for e in pages[number]['E'] for t in texts(e)]
+
+    bio = page_text(1)
+    education = []
+    for cell in pages[2]['E'][0]['c'].values():
+        field, school, period = map(clean, cell['B']['A']['C']['A'])
+        education.append(entry(field, f'{school}<br>{period}'))
+    offer = page_text(24)
+    roles = [html for _, html in sorted(sections['role'], key=lambda x: -x[0])]
     template = Template((ROOT / 'page.html').read_text())
     return template.substitute(
-        bio=bio[1], quote=bio[2].lstrip('“').split('.')[0],
+        bio=clean(bio[1]), quote=clean(bio[2].lstrip('“')),
+        story=paragraphs([bio[3], bio[4].rstrip('”')]),
+        education=paragraphs(page_text(2)[1:]) + ''.join(education),
         program=schedule(events) or '<p>Momentálně nejsou vypsané žádné termíny.</p>',
-        career=''.join(group(title, ''.join(sections[key])) for key, title in
-                       [('role', 'Divadelní role'), ('aktivity', 'Další umělecké aktivity'),
-                        ('oceneni', 'Ocenění a nominace')]),
-        media=''.join(sections['media']), press=group('Tisk a rozhovory', ''.join(sections['tisk']))
+        roles=gallery(roles, 6, 'Další role'),
+        activities=gallery(sections['aktivity'], 6, ''),
+        awards=''.join(sections['oceneni']),
+        press=gallery(sections['tisk'], 3, 'Další články'),
+        media='\n'.join(sections['media']),
+        offer=paragraphs([offer[-1], offer[0].lstrip('“').replace('emailem', 'e-mailem'),
+                          offer[1].rstrip('„')])
     )
 
 
