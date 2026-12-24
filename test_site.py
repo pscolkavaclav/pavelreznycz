@@ -84,3 +84,17 @@ class SiteTest(unittest.TestCase):
             self.assertIn(f'id="{anchor}"', html)
         set_hidden(self.db, 76, True)
         self.assertNotIn('<video', build(self.db))
+
+    def test_mobile_navigation(self):
+        from build import build
+        html = build(self.db)
+        menu = html.split('<nav id="menu"')[1].split('</nav>')[0]
+        anchors = re.findall(r'href="#([^"]+)"', menu)
+        self.assertEqual(anchors, ['nahoru', 'bio', 'vzdelani', 'role', 'aktivity',
+                                   'oceneni', 'tisk', 'media', 'program', 'nabidka', 'kontakt'])
+        self.assertEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
+        self.assertIn('popovertarget="menu"', html)
+        header = html.split('<header>')[1].split('</header>')[0]
+        self.assertIn('<h1>Pavel Režný</h1>', header)
+        self.assertIn('Herec/Zpěvák/Dirigent', header)
+        self.assertEqual(header.count('aria-label='), 3)
