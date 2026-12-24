@@ -26,8 +26,8 @@ const sirka = (w, q) => { const p = omez(q, 0, 1) * 4, i = Math.min(3, Math.floo
 const soucet = (ws, qs) => ws.reduce((s, w, i) => s + sirka(w, typeof qs === 'number' ? qs : qs[i]), 0);
 
 export class Harmonika {
-  constructor(el, { nejvic = () => 400, napln = 0.3, nejsir = 0.72, sila = 0.95, fokus = null } = {}) {
-    Object.assign(this, { el, nejvic, napln, nejsir, maxSila: sila, fokus, sila: 0, x: 0, posledni: '' });
+  constructor(el, { nejvic = () => 400, napln = 0.3, nejsir = 0.72, sila = 0.95, fokus = null, kurzor = false } = {}) {
+    Object.assign(this, { el, nejvic, napln, nejsir, maxSila: sila, fokus, kurzor, sila: 0, x: 0, posledni: '' });
     this.nastav(el.textContent.trim());
     vsechny.add(this);
     new ResizeObserver(() => { if (el.clientWidth !== this.w) this.rozloz(); }).observe(el);
@@ -73,10 +73,11 @@ export class Harmonika {
   krok() {
     const r = this.el.getBoundingClientRect(), sir = this.cil * this.fs;
     let x, sila;
-    const u = this.fokus?.();
     if (klid.matches) { this.sila = 0; this.vykresli(); return false; }
+    const uKurzoru = Math.abs(my - (r.top + r.height / 2)) < r.height * 0.9 && mx > r.left - 60 && mx < r.left + sir + 60;
+    const u = this.kurzor && uKurzoru ? null : this.fokus?.(r.left, sir);
     if (u) { x = (u.x - r.left) / sir; sila = this.maxSila * u.sila * omez(1.5 - Math.abs(x - 0.5), 0, 1); }
-    else if (Math.abs(my - (r.top + r.height / 2)) < r.height * 0.9 && mx > r.left - 60 && mx < r.left + sir + 60) { x = (mx - r.left) / sir; sila = this.maxSila; }
+    else if (uKurzoru) { x = (mx - r.left) / sir; sila = this.maxSila; }
     else { x = omez(1.15 - (innerHeight - r.top) / (innerHeight + r.height) * 1.3, -0.2, 1.2); sila = this.maxSila * 0.85; }
     this.x += (x - this.x) * 0.14; this.sila += (sila - this.sila) * 0.12;
     this.vykresli();

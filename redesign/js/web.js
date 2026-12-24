@@ -98,6 +98,17 @@ document.fonts.load('400 20px Anybody', 'Pavel Režný').then(() => document.fon
   naplanuj();
 });
 
+// ---------- obrázky se načtou tři obrazovky dopředu, aby při rychlém posunu nezůstala prázdná místa ----------
+{
+  const io = new IntersectionObserver((zz) => zz.forEach((z) => {
+    if (!z.isIntersecting) return;
+    io.unobserve(z.target);
+    z.target.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; i.decode?.().catch(() => {}); });
+  }), { rootMargin: '300% 0px' });
+  $$('main section, footer').forEach((e) => io.observe(e));
+  io.observe($('.tocna')); io.observe($('.soupis'));
+}
+
 // ---------- citát se rozsvěcí po slovech ----------
 {
   const c = $('#bio blockquote'), slova = c.textContent.split(/(?<=[ \n])/);
@@ -211,7 +222,7 @@ if (umi3d) {
     return k;
   });
   const naRoli = (i, chovani = 'instant') => scrollTo({ top: zacatek() + (omez(i, 0, role.length - 1) / (role.length - 1)) * delkaTocny(), behavior: chovani });
-  const zahraj = (i, sila = 0.9) => { const n = omez(i, 0, role.length - 1); ton(48 + n, sila); popis(n); naRoli(n); };
+  const zahraj = (i, sila = 0.9) => { const n = omez(i, 0, role.length - 1); zvuk.hralo = true; ton(48 + n, sila); popis(n, true); naRoli(n); };
   const podPrstem = (e) => {
     const r = klav.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
     const zasah = (k) => { const l = parseFloat(k.style.left) / 100, w = parseFloat(k.style.width) / 100; return x >= l && x < l + w; };
@@ -228,23 +239,41 @@ if (umi3d) {
     if (kam >= 0 && kam < role.length) zahraj(kam);
   });
 
-  function popis(i) {
+  // `castice`: vyžádaná proměna v částicích; při posouvání se fotky jen rychle prolnou
+  function popis(i, castice = false) {
     if (i === index) return;
+    const smer = Math.sign(i - index);
     index = i;
     const r = role[i];
-    if (postava) postava.nastav(r.postava); else $('.popiska .postava').textContent = r.postava;
+    if (postava) { postava.nastav(r.postava); postava.x = smer > 0 ? -0.35 : 1.35; } else $('.popiska .postava').textContent = r.postava;
     napis.titul.textContent = r.titul;
     napis.scena.textContent = `${r.rok}, ${r.scena}`;
     klavesy.forEach((k, n) => { k.classList.toggle('dole', n === i); k.style.setProperty('--d', Math.min(1, Math.abs(n - i) / 13).toFixed(3)); });
     klav.setAttribute('aria-valuenow', i + 1);
     klav.setAttribute('aria-valuetext', `${r.postava}, ${r.titul}, ${r.rok}`);
     naplanuj();
-    jeviste?.otocNa(i);
+    jeviste?.otocNa(i, castice);
   }
-  const posun = () => popis(Math.round(omez((scrollY - zacatek()) / delkaTocny(), 0, 1) * (role.length - 1)));
+  let vychyleni = 0, posledniTon = 0;
+  const posun = () => {
+    const c = omez((scrollY - zacatek()) / delkaTocny(), 0, 1) * (role.length - 1), i = Math.round(c);
+    if (i !== index) {
+      const ted = performance.now(), poprve = index < 0;
+      popis(i);
+      // kdo už si zahrál, slyší klávesy i při posouvání
+      if (!poprve && zvuk.hralo && ted - posledniTon > 80) { posledniTon = ted; ton(48 + i, 0.4); }
+    }
+    vychyleni = c - i;
+    jeviste?.sklon(vychyleni);
+  };
   $$('.lista-roli [data-krok]').forEach((t) => t.addEventListener('click', () => zahraj(index + +t.dataset.krok)));
   const ztlumit = $('.ztlumit');
-  ztlumit.addEventListener('click', () => { zvuk.zapnuty = !zvuk.zapnuty; ztlumit.setAttribute('aria-pressed', zvuk.zapnuty); if (zvuk.zapnuty) ton(60, 0.6); });
+  ztlumit.addEventListener('click', () => {
+    zvuk.zapnuty = !zvuk.zapnuty;
+    ztlumit.classList.toggle('ticho', !zvuk.zapnuty);
+    $('span', ztlumit).textContent = zvuk.zapnuty ? 'Zvuk zapnutý' : 'Zvuk vypnutý';
+    if (zvuk.zapnuty) { zvuk.hralo = true; [60, 64, 67].forEach((n, i) => ton(n, 0.7, i * 0.11)); }
+  });
   $('.figurina').addEventListener('click', () => { if (!tazeno) ukazFoto(index); });
 
   // Tažení do strany listuje rolemi.
@@ -263,7 +292,9 @@ if (umi3d) {
   addEventListener('resize', posun);
   document.fonts.load('400 20px Anybody', 'Pavel Režný').then(() => {
     posun();
-    postava = new Harmonika($('.popiska .postava'), { napln: 0.12, nejsir: 0.42, nejvic: () => Math.min(innerHeight * 0.17, innerWidth * 0.2) });
+    postava = new Harmonika($('.popiska .postava'), { napln: 0.12, nejsir: 0.5, nejvic: () => Math.min(innerHeight * 0.17, innerWidth * 0.2),
+      // jméno dýchá samo a při posouvání jím projede vlna podle místa mezi dvěma rolemi
+      kurzor: true, fokus: (vlevo, sirka) => ({ x: vlevo + sirka * (0.5 + vychyleni * 0.7 + Math.sin(performance.now() / 1500) * 0.38), sila: 1 }) });
   });
 
   import('./jeviste.js').then(({ spustJeviste }) => {

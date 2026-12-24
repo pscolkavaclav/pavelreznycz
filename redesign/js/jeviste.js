@@ -380,6 +380,7 @@ export function spustJeviste({ platno, okna, role, solisti, spodniHrana, priPrip
     const svetlo = stych(spolecne, new T.Vector3(0, 9, 0));
     const a = postava(1, 1, spolecne), b = postava(1, 1, spolecne);
     b.u.obracene.value = 1;
+    b.lic.renderOrder = 1; b.lic.material.depthTest = false; // nová fotka se vždy kreslí přes starou
     const smitko = prach(MOBIL ? 60 : 160, [[-3, 3], [0, 6], [-1, 2]], spolecne.stych, 2.1);
     scena.add(svetlo.kuzel, svetlo.stopa, a.celek, b.celek, smitko);
 
@@ -435,9 +436,26 @@ export function spustJeviste({ platno, okna, role, solisti, spodniHrana, priPrip
     const kusy = role.map((r) => { const k = Math.min(VYSKA / r.h, 4.1 / r.w); return { ...r, vw: r.w * k, vh: r.h * k }; });
     // Vzorky neprůhledných bodů řazené po řádcích: hlava přejde v hlavu, boty v boty.
     const platnicko = document.createElement('canvas'), ctx = platnicko.getContext('2d', { willReadFrequently: true });
-    async function nacti(i) {
+    function nacti(i) {
       const k = kusy[i];
-      k.textura ??= await textura(k.src);
+      k.slib ??= nacitac.loadAsync(soubor(k.src)).then((t) => {
+        t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+        renderer.initTexture(t); // nahrát hned, ať se obraz při výměně nezasekne
+        k.textura = t;
+      }).catch(() => { k.pokus = performance.now() + 3000; k.slib = null; });
+      return k.slib;
+    }
+    // V paměti zůstává jen okolí aktuální role, zbytek čeká stažený v mezipaměti prohlížeče.
+    function okoli() {
+      for (const d of [0, 1, -1, 2, -2, 3, -3, 4]) if (kusy[cil + d]) nacti(cil + d);
+      kusy.forEach((k, j) => { if (k.textura && Math.abs(j - cil) > 7 && j !== ukazana && j !== na) { k.textura.dispose(); k.textura = k.slib = k.vzorky = null; } });
+    }
+    let stazeno = false;
+    async function stahni() {
+      stazeno = true;
+      for (const k of kusy) await fetch(soubor(k.src), { priority: 'low' }).then((r) => r.blob()).catch(() => {});
+    }
+    function navzorkuj(k) {
       if (!k.vzorky) {
         const v = MOBIL ? 150 : 230, s = Math.max(2, Math.round(v * k.vw / k.vh));
         platnicko.width = s; platnicko.height = v;
@@ -453,28 +471,34 @@ export function spustJeviste({ platno, okna, role, solisti, spodniHrana, priPrip
         }
         k.vzorky = { p, c };
       }
-      return k;
+      return k.vzorky;
     }
     function oblec(p, k) {
       p.u.mapa.value = k.textura;
       p.u.rozmer.value.set(k.vw, k.vh);
     }
 
-    let ukazana = -1, cil = 0, na = -1, f = 0, nacitaSe = false;
-    async function spust() {
-      if (nacitaSe || na >= 0 || cil === ukazana) return;
-      nacitaSe = true;
-      const i = cil, k = await nacti(i).catch(() => null);
-      nacitaSe = false;
-      if (!k) return;
-      for (const j of [i + 1, i - 1, i + 2]) if (kusy[j]) nacti(j).catch(() => {});
+    let ukazana = -1, cil = 0, na = -1, f = 0, vCasticich = false, chciCastice = false;
+    // Natočení postavy na točně: řídí ho posun stránky, v klidu se srovná čelem.
+    let sklon = 0, sklonKdy = 0, smer = 1;
+    const OTOCENI = 0.95;
+    function spust() {
+      if (na >= 0 || cil === ukazana) return;
+      const i = cil, k = kusy[i];
+      if (!k.textura) { if (!(k.pokus > performance.now())) nacti(i)?.then(prekresli); return; }
       if (ukazana < 0 || KLID.matches) {
         oblec(a, k); a.ukaz(true); b.ukaz(false); ukazana = i;
       } else {
         const z = kusy[ukazana];
-        atr.z0.array.set(z.vzorky.p); atr.b0.array.set(z.vzorky.c); atr.do1.array.set(k.vzorky.p); atr.b1.array.set(k.vzorky.c);
-        for (const j of ['z0', 'b0', 'do1', 'b1']) atr[j].needsUpdate = true;
+        vCasticich = chciCastice; chciCastice = false;
+        if (vCasticich) {
+          const v0 = navzorkuj(z), v1 = navzorkuj(k);
+          atr.z0.array.set(v0.p); atr.b0.array.set(v0.c); atr.do1.array.set(v1.p); atr.b1.array.set(v1.c);
+          for (const j of ['z0', 'b0', 'do1', 'b1']) atr[j].needsUpdate = true;
+        }
+        smer = Math.sign(i - ukazana);
         oblec(b, k); na = i; f = 0;
+        b.celek.rotation.y = vCasticich ? 0 : -smer * 0.5 * OTOCENI;
       }
       prekresli();
     }
@@ -498,7 +522,8 @@ export function spustJeviste({ platno, okna, role, solisti, spodniHrana, priPrip
         s.cislice = tvary.map((t) => { const m = new T.Mesh(t, mat); s.add(m); return m; });
         letopocet.add(s); sloupce.push(s);
       }
-      await spust();
+      await nacti(cil);
+      spust();
     }
     function rozmer() {
       kamera.aspect = pomer; kamera.updateProjectionMatrix();
@@ -510,15 +535,23 @@ export function spustJeviste({ platno, okna, role, solisti, spodniHrana, priPrip
     function krok(t, dt) {
       const klid = KLID.matches;
       if (na >= 0) {
-        // když už čeká další role, proměna spěchá
-        f = Math.min(1, f + dt / (cil === na ? 1.35 : 0.55));
-        a.u.rozpad.value = smoothstep(f, 0, 0.42) * 1.05;
-        b.u.rozpad.value = (1 - smoothstep(f, 0.66, 0.99)) * 1.05;
-        a.ukaz(f < 0.42); b.ukaz(f > 0.66);
-        uc.f.value = f;
-        if (f >= 1) { oblec(a, kusy[na]); a.u.rozpad.value = 0; a.ukaz(true); b.ukaz(false); ukazana = na; na = -1; }
+        if (vCasticich) {
+          f = Math.min(1, f + dt / (cil === na ? 1.15 : 0.4));
+          a.u.rozpad.value = smoothstep(f, 0, 0.42) * 1.05;
+          b.u.rozpad.value = (1 - smoothstep(f, 0.6, 0.97)) * 1.05;
+          a.ukaz(f < 0.42); b.ukaz(f > 0.6);
+          uc.f.value = f;
+        } else {
+          // při posouvání se jedna fotka rovnou propadá do druhé, pořád je vidět člověk
+          f = Math.min(1, f + dt / (cil === na ? 0.42 : 0.2));
+          a.u.rozpad.value = smoothstep(f, 0.12, 0.95) * 1.05;
+          b.u.rozpad.value = (1 - smoothstep(f, 0, 0.8)) * 1.05;
+          a.ukaz(true); b.ukaz(true);
+        }
+        if (f >= 1) { a.celek.rotation.y = b.celek.rotation.y; oblec(a, kusy[na]); a.u.rozpad.value = 0; a.ukaz(true); b.ukaz(false); ukazana = na; na = -1; }
       }
-      roj.forEach((r) => { r.visible = na >= 0; });
+      roj.forEach((r) => { r.visible = na >= 0 && vCasticich; });
+      if (!stazeno) stahni();
       spust();
       const px = klid ? 0 : mysHladka.x, py = klid ? 0 : mysHladka.y;
       const rok = String(kusy[cil].rok);
@@ -534,12 +567,15 @@ export function spustJeviste({ platno, okna, role, solisti, spodniHrana, priPrip
       const uzka = pomer < 1, vyrez = 2 * vzdalenost * TAN, stred = uzka ? vyrez * 0.09 : vyrez * 0.17;
       kamera.position.set(px * 0.9, stred + 0.35 + py * 0.25, vzdalenost);
       kamera.lookAt(0, stred, 0);
-      a.celek.rotation.y = b.celek.rotation.y = px * 0.3;
+      const cilSklon = klid ? 0 : px * 0.3 + (t - sklonKdy < 0.3 ? sklon * OTOCENI : 0), k = 1 - Math.exp(-dt * 7);
+      const meni = na >= 0 && !vCasticich;
+      a.celek.rotation.y += ((meni ? px * 0.3 + smer * 0.5 * OTOCENI : cilSklon) - a.celek.rotation.y) * (klid ? 1 : k);
+      b.celek.rotation.y += (cilSklon - b.celek.rotation.y) * (klid ? 1 : k);
       spolecne.stych.value.set(px * 0.35, 1.7, 1.95);
       svetlo.u.zdroj.value.x = px * -1.6;
       return na >= 0 || toci;
     }
-    return { scena, kamera, pripravit, rozmer, krok, nastav(i) { if (i !== cil) { cil = i; spust(); } } };
+    return { scena, kamera, pripravit, rozmer, krok, nastav(i, castice) { if (i !== cil) { cil = i; chciCastice = !!castice; okoli(); spust(); } }, natoc(v) { sklon = v; sklonKdy = cas.value; } };
   })();
 
   // ---------------------------------------------------------------- karafiát
@@ -788,7 +824,8 @@ export function spustJeviste({ platno, okna, role, solisti, spodniHrana, priPrip
   return {
     prekresli,
     rezim: uvod.rezim,
-    otocNa(i) { scenaRole.nastav(i); nastartuj(); },
+    otocNa(i, castice) { scenaRole.nastav(i, castice); nastartuj(); },
+    sklon(v) { scenaRole.natoc(v); },
     hod(x, y) { dekovacka.hod((x / innerWidth) * 2 - 1, 1 - (y / H) * 2); },
   };
 }

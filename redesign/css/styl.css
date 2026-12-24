@@ -140,8 +140,13 @@ html:not(.ma3d) .profese button { pointer-events: none; }
 .lista-roli svg { width: 1.9rem; fill: none; stroke: var(--perlet); stroke-width: 1.6; transition: translate .25s var(--brzda); }
 .lista-roli [data-krok="-1"]:hover svg { translate: -.3rem; }
 .lista-roli [data-krok="1"]:hover svg { translate: .3rem; }
-.ztlumit { order: -1; min-height: 2.75rem; padding-right: 1rem; color: var(--seda); font-size: .95rem; }
-.ztlumit[aria-pressed=false] { text-decoration: line-through; }
+.ztlumit { order: -1; display: flex; align-items: center; gap: .5rem; min-height: 2.75rem; padding-right: 1rem; color: var(--perlet); font-size: .95rem; }
+.lista-roli .ztlumit svg { width: 1.35rem; stroke-width: 1.5; stroke: currentColor; translate: none; }
+.ztlumit .skrt, .ztlumit.ticho .vlny { display: none; }
+.ztlumit.ticho .skrt { display: inline; }
+.ztlumit.ticho { color: var(--seda); }
+.na-soupis { position: absolute; z-index: 1; right: var(--okraj); top: 4.45rem; display: flex; align-items: center; min-height: 2.75rem; color: var(--seda); font-size: .95rem; text-decoration: underline; text-underline-offset: .3em; }
+.na-soupis:hover { color: var(--perlet); }
 .ztlumit:hover { color: var(--perlet); }
 .klaviatura { position: absolute; left: 0; right: 0; bottom: 0; height: var(--klavesy); touch-action: none; cursor: pointer; background: rgb(5 6 9 / .97); }
 .klaviatura:focus-visible { outline-offset: -4px; z-index: 2; }
@@ -153,18 +158,19 @@ html:not(.ma3d) .profese button { pointer-events: none; }
 .klaviatura .cerna.dole { background: var(--karafiat); box-shadow: inset 0 -3px 0 #8e1026; }
 #role:not(.s3d) .okno { position: static; height: auto; padding: var(--mezera) var(--okraj) 0; cursor: auto; }
 #role:not(.s3d) .okno h2 { position: static; font-size: clamp(4.5rem, 14vw, 13rem); line-height: .92; font-weight: 300; font-stretch: 50%; color: inherit; }
-#role:not(.s3d) :is(.figurina, .popiska, .lista-roli, .klaviatura) { display: none; }
+#role:not(.s3d) :is(.figurina, .popiska, .lista-roli, .klaviatura, .na-soupis) { display: none; }
 
 .soupis { position: relative; background: var(--noc); padding: clamp(4rem, 8vw, 8rem) var(--okraj) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 3rem 1.25rem; align-items: start; }
 .soupis > .uvodnik { grid-column: 1 / -1; max-width: 34rem; color: #c4c9d3; }
 .soupis :is(section, ul) { display: contents; }
 .soupis h3 { font: 250 clamp(4.4rem, 8.4vw, 8.4rem)/.8 var(--napis); font-stretch: 50%; padding-top: .1em; }
 .soupis li button { display: block; width: 100%; }
-.soupis img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 25%; margin-bottom: .75rem; filter: grayscale(1) brightness(.72) contrast(1.08); transition: filter .5s; }
+.soupis img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 25%; margin-bottom: .75rem; filter: grayscale(1) brightness(.95) contrast(1.04); transition: filter .5s; }
 .soupis button:is(:hover, :focus-visible) img { filter: none; }
 .soupis b { display: block; font: 500 1.2rem/1.12 var(--napis); font-stretch: 84%; margin-bottom: .15rem; }
 .soupis span, .soupis small { display: block; }
 .soupis small { font-size: .9rem; color: var(--seda); }
+.soupis small::before { content: attr(data-rok) ", "; }
 
 /* ---------- aktivity: portály ---------- */
 main > #aktivity { padding-top: var(--mezera); }
@@ -192,7 +198,7 @@ main > #oceneni { padding: var(--mezera) var(--okraj) 0; }
 #oceneni header img { height: clamp(18rem, 46vw, 42rem); width: auto; mask: linear-gradient(#000 72%, transparent); filter: brightness(.86) contrast(1.06); }
 .role-cen { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3rem clamp(1.25rem, 2.6vw, 3rem); }
 .role-cen .figura { height: clamp(13rem, 25vw, 24rem); display: flex; align-items: flex-end; border-bottom: 1px solid var(--linka); }
-.role-cen .figura img { max-height: 100%; width: auto; object-fit: contain; object-position: 0 100%; filter: grayscale(1) brightness(.6) contrast(1.1); transition: filter .6s, transform .6s var(--brzda); transform-origin: 50% 100%; }
+.role-cen .figura img { max-height: 100%; width: auto; object-fit: contain; object-position: 0 100%; filter: grayscale(1) brightness(.85) contrast(1.06); transition: filter .6s, transform .6s var(--brzda); transform-origin: 50% 100%; }
 .role-cen article:hover .figura img { filter: none; transform: scale(1.04); }
 .role-cen h3 { font: 400 clamp(1.6rem, 2.5vw, 2.5rem)/1 var(--napis); font-stretch: 70%; margin-top: 1.2rem; }
 .role-cen .titul { color: var(--seda); margin: .35rem 0 1.2rem; }
@@ -201,13 +207,17 @@ main > #oceneni { padding: var(--mezera) var(--okraj) 0; }
 .role-cen .hlavni { font: 500 1.4rem/1.2 var(--napis); font-stretch: 78%; padding-bottom: 1.2rem; }
 .role-cen .hlavni b { color: #f0536b; }
 
+/* podklad, než fotka dorazí */
+:is(.soupis, #tisk, .zaznamy, #aktivity) img { background: #171b24; }
+
 /* ---------- tisk ---------- */
 #tisk { padding: var(--mezera) var(--okraj) 0; }
 #tisk h3 a { text-decoration: none; background: linear-gradient(currentColor 0 0) no-repeat 0 100% / 0 1px; transition: background-size .5s var(--brzda); }
 #tisk h3 a:hover { background-size: 100% 1px; }
 #tisk p { color: #c4c9d3; }
 #tisk .zdroj { color: var(--seda); margin-top: .6rem; }
-#tisk img { filter: grayscale(1) brightness(.78) contrast(1.05); transition: filter .5s; }
+#tisk .dalsi { display: inline-flex; align-items: center; min-height: 2.75rem; }
+#tisk img { filter: grayscale(1) brightness(.92) contrast(1.05); transition: filter .5s; }
 #tisk article:hover img { filter: none; }
 .vedouci { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 1.5rem clamp(1.5rem, 4vw, 4.5rem); margin-top: clamp(2rem, 4vw, 4rem); align-items: center; }
 .vedouci h3 { font: 300 clamp(2.2rem, 4.2vw, 4.4rem)/1 var(--napis); font-stretch: 58%; margin-bottom: 1.25rem; }
@@ -322,6 +332,7 @@ body:has(dialog[open], #menu:popover-open) { overflow: hidden; }
 
 /* ---------- menší obrazovky ---------- */
 @media (max-aspect-ratio: 1) {
+  .tocna { height: calc(100svh + var(--roli, 36) * 17svh); }
   #uvod h1 { font-size: 15svh; padding: 4.2rem var(--okraj) 0; }
   #uvod .slovo { position: static; display: block; width: 100%; translate: 0; }
 }

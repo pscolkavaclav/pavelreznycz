@@ -80,18 +80,27 @@ def obrazek(i, alt='', sizes='(max-width: 700px) 92vw, 40vw', trida=''):
     mala = min(640, round(640 * w / max(w, h)))
     poloha = f' style="object-position:{STRED[i]}"' if i in STRED else ''
     return (f'<img{f" class={trida}" if trida else ""}{poloha} src="img/foto/{i}.avif" srcset="img/foto/{i}-s.avif {mala}w, img/foto/{i}.avif {w}w" '
-            f'sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">')
+            f'sizes="{sizes}" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="sync">')
 
 
 def vyrez(jmeno, alt='', slozka='solo'):
     w, h = ROZMERY[slozka][jmeno]
-    return f'<img src="img/{slozka}/{jmeno}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="async">'
+    return f'<img src="img/{slozka}/{jmeno}.webp" width="{w}" height="{h}" alt="{alt}" loading="lazy" decoding="sync">'
+
+
+def cista_adresa(url):
+    """Bez měřicích a náhledových parametrů, které se do odkazů přilepily při kopírování."""
+    if '?' not in url:
+        return url
+    zaklad_url, dotaz = url.split('?', 1)
+    zbyde = [p for p in dotaz.split('&') if p.split('=')[0] not in ('_gl', '_ga', '_zn', 'preview', 'fbclid', 'gclid') and not p.startswith('utm_')]
+    return zaklad_url + ('?' + '&'.join(zbyde) if zbyde else '')
 
 
 def odkaz(url, popis, trida=''):
     t = f' class="{trida}"' if trida else ''
     ven = '' if url.startswith(('#', 'mailto:')) else ' target="_blank" rel="noopener"'
-    return f'<a{t} href="{escape(url, quote=True)}"{ven}>{popis}</a>'
+    return f'<a{t} href="{escape(cista_adresa(url), quote=True)}"{ven}>{popis}</a>'
 
 
 # ---------- sekce ----------
@@ -101,8 +110,8 @@ def html_role(role):
         fw, fh = ROZMERY['foto'][r['foto']]
         return (f'<li><button type="button" data-role="{n}" data-src="img/role/{r["foto"]}.webp" data-w="{w}" data-h="{h}" '
                 f'data-rok="{r["rok"]}" data-foto="img/foto/{r["foto"]}.avif" data-fw="{fw}" data-fh="{fh}">'
-                f'<img src="img/foto/{r["foto"]}-s.avif" width="{fw}" height="{fh}" alt="" loading="lazy" decoding="async">'
-                f'<b>{r["postava"]}</b><span class="titul">{r["titul"]}</span><small>{r["scena"]}</small></button></li>')
+                f'<img src="img/foto/{r["foto"]}-s.avif" width="{fw}" height="{fh}" alt="" loading="lazy" decoding="sync">'
+                f'<b>{r["postava"]}</b><span class="titul">{r["titul"]}</span><small data-rok="{r["rok"]}">{r["scena"]}</small></button></li>')
     vystup, n = [], 0
     for rok, skupina in groupby(role, key=lambda r: r['rok']):
         radky = []
@@ -159,7 +168,7 @@ def html_media(media):
             w, h = ROZMERY['foto']['trailer']
             obraz = f'<video controls playsinline preload="none" width="{w}" height="{h}" poster="img/foto/trailer.avif" src="video/trailer.mp4" aria-label="{m["nazev"]}"></video>'
         else:
-            obraz = f'<a class="platno" href="{escape(m["url"], quote=True)}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">{obrazek(m["foto"], sizes="(max-width: 900px) 100vw, 64vw")}</a>'
+            obraz = f'<a class="platno" href="{escape(cista_adresa(m["url"]), quote=True)}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">{obrazek(m["foto"], sizes="(max-width: 900px) 100vw, 64vw")}</a>'
         vystup.append(f'<article id="zaznam-{i}"{" class=vybrany" if i == 0 else ""}>{obraz}<div><h3>{m["nazev"]}</h3>{m["popis"]}'
                       f'{odkaz(m["url"], "Přejít na záznam", "tlacitko")}</div></article>')
     return '\n'.join(vystup)
