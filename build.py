@@ -152,7 +152,7 @@ def udalosti(terminy, mista, ted):
     """Veřejná budoucí představení se známým místem jako schema.org TheaterEvent."""
     vysledek = []
     for t in terminy:
-        if zacatek(t) <= ted or t['stav'] == 'Zadáno' or t.get('misto') not in mista:
+        if zacatek(t) <= ted or t['stav'] in ('Zadáno', 'Zrušeno') or t.get('misto') not in mista:
             continue
         adresa = mista[t['misto']]
         udalost = {

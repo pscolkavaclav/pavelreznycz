@@ -10,6 +10,34 @@ Vždy piš česky a srozumitelně pro člověka bez zkušeností s IT. Platí to
 2. Každému novému chatu založ vlastní jedinečnou větev `codex/<téma>-<jedinečné-id>` z aktuálního `origin/main` ve vlastní pracovní složce (`git worktree add --no-track -b <větev> <nová-složka> origin/main`). Pokud už má chat vlastní oddělenou složku, využij ji. Ověř, že vychází z aktuální hlavní verze, a veškerou práci dělej v ní. Nepřepínej větev ve složce sdílené s jiným chatem.
 3. Chraň rozpracované změny i místní data včetně `content.sqlite3`. Nic nepřepisuj a místní databázi neposílej online. Pokud aktualizaci nebo oddělení práce nelze bezpečně zajistit, vysvětli překážku před zahájením úprav.
 
+## Úpravy termínů představení
+
+Když chce uživatel termín přidat, změnit nebo odstranit, upravuj **jen `data/terminy.json`**. Soubor `index.html` nikdy neupravuj ručně, vytváří ho `build.py`. Každý termín je jeden řádek:
+
+```json
+{"datum": "2027-04-05T19:00", "nazev": "Rebecca", "misto": "Nová scéna DJKT", "stav": "Vstupenky", "odkaz": "https://…"}
+```
+
+- `datum` je začátek v českém čase ve tvaru `RRRR-MM-DDTHH:MM`. Když uživatel neřekne rok, vezmi nejbližší budoucí a v odpovědi ho uveď.
+- `nazev` piš přesně stejně jako u ostatních termínů téhož představení.
+- `misto` musí existovat v `data/mista.json`. Nové místo tam nejdřív přidej s ověřenou adresou. Když místo neznáš, dej `null`.
+- `stav` je text vpravo: `Vstupenky` (žluté tlačítko), `Vyprodáno`, `Zadáno` (uzavřené představení), `Zrušeno` nebo vlastní text.
+- `odkaz` je adresa konkrétního termínu, nebo `null`. Bez odkazu se zobrazí jen text ze `stav`.
+
+Postup:
+
+1. **Přidání:** nejdřív ověř, že termín se stejným datem a časem v souboru ještě není. Chybí-li datum, čas nebo název, zeptej se. Nic si nedomýšlej, hlavně ne odkaz a místo. Na pořadí řádků nezáleží.
+2. **Změna:** najdi termín podle data a názvu a uprav jen požadované údaje. Odpovídá-li zadání víc termínů, zeptej se, který to je.
+3. **Odstranění:** smaž celý řádek. Zrušené představení, o kterém mají diváci vědět, nemaž, ale nastav mu `"stav": "Zrušeno"` a `"odkaz": null`.
+4. **Kontrola:** spusť `python3 build.py` a `python3 -m unittest`. Zkontroluj, že se v `git diff` změnily jen požadované termíny a případně termíny přesunuté do archivu. Ulož `data/` i `index.html` společně.
+5. **Shrnutí:** uživateli vypiš den, datum, čas a název každého změněného termínu.
+
+O proběhlé termíny se nestarej, neoznačuj je a nemaž. Štítek „Proběhlo“ i přesun do `data/archiv/<rok>.json` po týdnu jsou automatické. Archiv upravuj, jen když si o to uživatel výslovně řekne.
+
+## Obrázky
+
+Nové fotografie ukládej do `photos/` jako WebP (kvalita kolem 85, delší strana nejvýš 1600 bodů). Jediná výjimka je `photos/pavel-rezny.jpg`, náhled pro sdílení na sociálních sítích, který musí zůstat v JPG. Nepoužité obrázky maž, kontroluje to i test.
+
 ## Automatické ukládání
 
 Po každé dokončené ucelené úpravě zkontroluj výsledek a automaticky vytvoř místní commit se stručným českým popisem. Zahrň pouze vlastní změny k zadání. Nečekej na souhlas s místním uložením. Nevytvářej prázdné commity. Při dalších připomínkách pokračuj ve stejné větvi až do uzavření práce.

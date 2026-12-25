@@ -129,7 +129,7 @@ header{background:var(--dark);padding-bottom:clamp(26px,3vw,38px)}
 .intro{position:absolute;z-index:2;left:6%;top:44%;transform:translateY(-50%);text-align:center;text-shadow:0 2px 18px #0009;pointer-events:none}
 .intro h1:after{
   content:"";display:block;width:clamp(170px,min(19vw,33svh),300px);aspect-ratio:3;margin:6px auto 0;
-  background:#fff5da;mask:url(photos/podpis-pavel-rezny.png) center/contain no-repeat;
+  background:#fff5da;mask:url(photos/podpis-pavel-rezny.webp) center/contain no-repeat;
 }
 .tag,.production,.bill-head a,.shows a,.shows .past{font:500 13px/1.4 var(--font);text-transform:uppercase;letter-spacing:.13em}
 .tag{letter-spacing:.26em}

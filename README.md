@@ -15,10 +15,12 @@ Všechny aktuální termíny jsou v souboru [`data/terminy.json`](data/terminy.j
 | `datum` | Den a čas začátku v českém čase, ve tvaru rok-měsíc-denThodina:minuta |
 | `nazev` | Název představení |
 | `misto` | Místo ze souboru `data/mista.json`, nebo `null`, když není známé. Na stránce se neukazuje, slouží vyhledávačům |
-| `stav` | Text vpravo: `Vstupenky`, `Vyprodáno`, `Zadáno` nebo vlastní |
+| `stav` | Text vpravo: `Vstupenky`, `Vyprodáno`, `Zadáno`, `Zrušeno` nebo vlastní |
 | `odkaz` | Adresa pro nákup či informace, nebo `null` |
 
 Na pořadí řádků nezáleží. Řádky odděluje čárka, za posledním být nesmí. Po uložení změny do hlavní verze na GitHubu se stránka sestaví sama.
+
+Odstranění znamená smazat celý řádek. Termíny může upravit i AI (Claude, Codex), stačí jí napsat třeba „Přidej Rebeccu 5. dubna v 19:00“. Přesný postup má v [`AGENTS.md`](AGENTS.md).
 
 ## Co se děje automaticky
 

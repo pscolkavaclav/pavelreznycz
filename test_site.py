@@ -80,6 +80,7 @@ class TerminyTest(unittest.TestCase):
 
     def test_udalosti(self):
         skript = udalosti([termin('2027-07-05T19:00'), termin('2027-01-20T19:00', stav='Zadáno'),
+                           termin('2027-01-22T19:00', stav='Zrušeno'),
                            termin('2027-01-21T19:00', misto=None), termin('2027-01-01T19:00')], nacti('mista'), TED)
         [udalost] = json.loads(re.search(r'>(.*)</script>', skript)[1])['@graph']
         self.assertEqual(udalost['startDate'], '2027-07-05T19:00:00+02:00')
