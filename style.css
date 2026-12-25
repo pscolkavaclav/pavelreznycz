@@ -86,14 +86,15 @@ h1{margin:0;font:600 6.26vw/1.18 var(--font);letter-spacing:-.05em}
  h1{font-size:min(14vw,11svh);line-height:1}
  .tag{font-size:min(5.5vw,4.2svh);margin-top:1.35vw}
 }
-.quick{display:flex;gap:5vw;padding-left:5vw;font-size:15px}
+.quick{display:flex;gap:clamp(10px,3vw,40px);padding-left:3vw;font-size:clamp(13px,3.8vw,15px);white-space:nowrap}
 .quick a{padding:10px 0}
+@media(max-width:420px){.quick a[href="#kontakt"]{display:none}}
 .quick a:first-child,#menu a[href="#oceneni"]{color:var(--accent)}
 @media(min-width:1200px){
 .quick{display:none}
  .bar button{display:none}
  #menu{display:flex;align-items:center;justify-content:center;position:static;width:100%;padding:0}
- #menu a{padding:12px 1vw}
+ #menu a{padding:12px .8vw;white-space:nowrap}
 }
 @media(hover:hover){
  #menu a:hover{text-decoration:underline}
@@ -136,14 +137,11 @@ footer{padding-bottom:100px}
  .dock summary{padding-inline:7px;font-size:14px}
 }
 
-.honour,.paths a,#oceneni article:first-of-type small{
+.honour,#oceneni article:first-of-type small{
  font:600 clamp(12px,1.1vw,16px)/1.5 var(--font);letter-spacing:.13em;text-transform:uppercase
 }
 .honour{display:inline-flex;align-items:center;gap:12px;color:#ffe0a9;margin-top:1.6vw;padding:8px 0}
 .honour:before,.honour:after{content:"";width:32px;height:1px;background:currentColor}
-.paths{display:flex;justify-content:center;gap:6vw;background:#121110;border-block:1px solid #ffda9940}
-.paths a{padding:25px 0;color:var(--accent)}
-.paths a:after{content:" ↓";margin-left:6px}
 #oceneni{width:100%;padding-inline:max(6%,(100% - 1100px)/2);background:radial-gradient(ellipse at top left,#493021,transparent 65%),#151210;--line:1px solid #ffd99c38}
 #oceneni h2,blockquote{font-family:Georgia,serif;font-weight:400;font-style:italic}
 #oceneni h2,#oceneni small,#program a,#media article a,.mail{color:var(--accent)}
@@ -153,9 +151,6 @@ footer{padding-bottom:100px}
 #program a{font-weight:600;padding-block:8px}
 .grid h3 a:hover{color:var(--accent)}
 @media(max-width:740px){
- .paths{gap:0;justify-content:space-evenly}
- .paths a{display:grid;align-content:center;text-align:center;width:33%;letter-spacing:.04em;font-size:11px;padding:16px 6px;text-wrap:balance}
- .paths a:after{display:none}
  #oceneni small{margin-top:5px}
  .mail{font-size:min(7vw,32px)}
 }
