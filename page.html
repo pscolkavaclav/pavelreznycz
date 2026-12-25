@@ -49,6 +49,10 @@
 </div>
 </header>
 <main>
+<aside id="upcoming" aria-labelledby="upcoming-title" hidden>
+<div><h2 id="upcoming-title">Nejbližší termíny</h2><a href="#program">Celý program ↓</a></div>
+<div class="dates"></div>
+</aside>
 <section id="bio">
 <div class="about">
 <img loading="lazy" src="public/_assets/media/380963bc81eb81c62977ec0f5e460ab8.jpg" alt="Pavel Režný u klavíru" width="1500" height="2248">
@@ -95,4 +99,26 @@ $program
 <a href="https://open.spotify.com/track/6lh3VtIRSn5lCHh5PF6V5c" target="_blank" rel="noopener">Nejkrásnější krajina ↗</a>
 </div>
 </details>
+<script>
+(() => {
+  const panel = document.querySelector('#upcoming');
+  const times = Array.from(document.querySelectorAll('#program time'));
+  const clock = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  let first;
+  function refresh() {
+    const now = clock.format(new Date()).replace(' ', 'T');
+    const next = times.filter(time => time.dateTime.slice(0, 16) > now).slice(0, 3);
+    if (first === next[0]) return;
+    first = next[0];
+    panel.hidden = !first;
+    panel.querySelector('.dates').replaceChildren(...next.map(time => time.closest('article').cloneNode(true)));
+  }
+  refresh();
+  setInterval(refresh, 30000);
+  document.addEventListener('visibilitychange', refresh);
+})();
+</script>
 </body></html>

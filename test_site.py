@@ -55,7 +55,9 @@ class SiteTest(unittest.TestCase):
         from build import build
         html = build(self.db)
         self.assertIn('<h1>Pavel', html)
-        self.assertNotIn('<script', html)
+        self.assertIn('id="upcoming"', html)
+        self.assertIn("timeZone: 'Europe/Prague'", html)
+        self.assertIn('photos/tisk-novinky-portret.webp', html)
         self.assertTrue((ROOT / '.nojekyll').is_file())
         for path in re.findall(r'(?:src|href)="(?!https?:|mailto:|#)([^"]+)"', html):
             self.assertTrue((ROOT / path).is_file(), path)

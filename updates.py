@@ -34,7 +34,7 @@ EVENT_INFO = {
 }
 
 PRESS = [
-    ('photos/tisk-novinky-sestra.webp', 'Pavel Režný diriguje muzikál Sestra v akci', 'Irena Štěrbová',
+    ('photos/tisk-novinky-portret.webp', 'Portrét Pavla Režného', 'Irena Štěrbová',
      'Novinky.cz · 16. 11. 2026', 'S manželkou jsme si největšími kritiky, ale na jevišti nás spojuje důvěra',
      'Pavel Režný o tom, jak střídá jeviště s dirigentským pultem a jak s Charlotte zkoušeli Sestru v akci.',
      'https://www.novinky.cz/clanek/kultura-divadlo-herec-pavel-rezny-s-manzelkou-jsme-si-nejvetsimi-kritiky-ale-na-jevisti-nas-spojuje-duvera-40607730'),
