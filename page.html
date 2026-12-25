@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pavel Režný | Herec, zpěvák a dirigent</title>
 <meta name="description" content="Pavel Režný, muzikálový herec Divadla J. K. Tyla v Plzni a držitel Ceny Thálie. Termíny představení, vstupenky, rozhovory a kontakt.">
-<link rel="stylesheet" href="style.css?v=nav3">
+<link rel="stylesheet" href="style.css?v=stage1">
 <link rel="icon" href="public/_assets/images/3302dd26d6ef4be96ba48eef969837e8.png" sizes="192x192">
 <link rel="apple-touch-icon" href="public/_assets/images/412018e77dbdcd72cebff7fc159cacff.png" sizes="180x180">
 <meta name="theme-color" content="#161515">
@@ -42,11 +42,11 @@
 </button>
 <nav id="menu" popover aria-label="Hlavní navigace" onclick="if(event.target.closest('a')) this.hidePopover()">
 <a href="#nahoru">Úvod</a>
+<a href="#oceneni">Ocenění</a>
 <a href="#bio">BIO</a>
 <a href="#vzdelani">Vzdělání</a>
 <a href="#role">Výběr z rolí</a>
 <a href="#aktivity">Další umělecké aktivity</a>
-<a href="#oceneni">Ocenění</a>
 <a href="#tisk">Tisk</a>
 <a href="#media">Videa a rozhovory</a>
 <a href="#program">Termíny</a>
@@ -55,14 +55,30 @@
 </nav>
 </div>
 <header>
-<img class="portrait" src="public/_assets/media/de278525f9b8525923020e8b76399b37.jpg" alt="Pavel Režný" fetchpriority="high">
+<div class="stage" role="region" aria-label="Fotografie z inscenací DJKT" aria-roledescription="karusel" tabindex="0">
+<figure class="current" data-title="Rebecca" data-url="https://www.djkt.eu/repertoar/rebecca-2025"><img draggable="false" fetchpriority="high" src="photos/rebecca-web-root-5215hd.jpg" alt="Pavel Režný jako Jack Favell v Rebecce"></figure>
+<figure data-title="Jesus Christ Superstar" data-url="https://www.djkt.eu/repertoar/jesus-christ-superstar-2023"><img draggable="false" src="photos/jesus-web-root-4635.jpg" alt="Charlotte Režná a Pavel Režný v Jesus Christ Superstar"></figure>
+<figure data-title="Obejmout vlny" data-url="https://www.djkt.eu/repertoar/obejmout-vlny-2026"><img draggable="false" src="photos/obejmout-vlny-web-root-6890.jpg" alt="Pavel Režný a Kateřina Marie Fialová v Obejmout vlny"></figure>
+<figure data-title="Klec bláznů" data-url="https://www.djkt.eu/repertoar/klec-blaznu-la-cage-aux-folles-2024"><img draggable="false" src="photos/klec-blaznu-original-root-1916.jpg" alt="Pavel Režný se souborem muzikálu Klec bláznů"></figure>
 <div class="intro">
+<div class="tag">Herec / Zpěvák / Dirigent</div>
 <h1>Pavel Režný</h1>
-<div class="tag">Herec/Zpěvák/Dirigent</div>
 <a class="honour" href="#oceneni">Cena Thálie 2020</a>
+</div>
+<div class="controls">
+<a class="production" href="https://www.djkt.eu/repertoar/rebecca-2025" aria-live="polite">Rebecca ↗</a>
+<button class="back" aria-label="Předchozí fotografie">←</button>
+<output>01 / 04</output>
+<button class="forward" aria-label="Další fotografie">→</button>
+</div>
+</div>
+<div class="playbill" hidden>
+<div class="bill-head"><h2>Nejbližší termíny</h2><a href="#program">Celý program ↓</a></div>
+<div class="shows"></div>
 </div>
 </header>
 <main>
+<section id="oceneni"><h2>Ocenění</h2>$awards</section>
 <section id="bio">
 <div class="about">
 <img loading="lazy" src="public/_assets/media/380963bc81eb81c62977ec0f5e460ab8.jpg" alt="Pavel Režný u klavíru" width="1500" height="2248">
@@ -74,7 +90,6 @@
 <section id="vzdelani"><h2>Vzdělání</h2>$education</section>
 <section id="role"><h2>Výběr z rolí</h2>$roles</section>
 <section id="aktivity"><h2>Další umělecké aktivity</h2>$activities</section>
-<section id="oceneni"><h2>Ocenění</h2>$awards</section>
 <section id="tisk"><h2>Tisk</h2>$press</section>
 <section id="media"><h2>Média</h2>$media</section>
 <section id="program">
@@ -95,7 +110,7 @@ $program
 <p>Pavel Režný</p>
 <a class="mail" href="mailto:reznyjr@yahoo.com">reznyjr@yahoo.com</a>
 <p><a href="https://www.instagram.com/pavel_rezny/">Instagram ↗</a>　<a href="https://www.facebook.com/pavel.rezny.5/?locale=cs_CZ">Facebook ↗</a></p>
-<small>Foto: Martina Root, Irena Štěrbová, web DJKT, soukromý archiv</small>
+<small>Úvodní galerie: Martina Root / DJKT Plzeň<br>Foto: Martina Root, Irena Štěrbová, web DJKT, soukromý archiv</small>
 <a href="#nahoru">Zpět nahoru ↑</a>
 </footer>
 <div class="social">
@@ -132,6 +147,7 @@ $program
 </div>
 <script>
 (() => {
+  const bill = document.querySelector(".playbill");
   const panel = document.querySelector('#upcoming');
   const dock = panel.parentElement;
   document.addEventListener('click', event => {
@@ -164,7 +180,8 @@ $program
       }
       panel.dataset.initialized = 'true';
     }
-    panel.hidden = !first;
+    bill.hidden = panel.hidden = !first;
+    bill.querySelector('.shows').replaceChildren(...next.map(time => time.closest('article').cloneNode(true)));
     panel.querySelector('.dates').replaceChildren(...next.map(time => time.closest('article').cloneNode(true)));
   }
   refresh();
@@ -172,4 +189,5 @@ $program
   document.addEventListener('visibilitychange', refresh);
 })();
 </script>
+<script src="stage.js"></script>
 </body></html>

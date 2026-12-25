@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pavel Režný | Herec, zpěvák a dirigent</title>
 <meta name="description" content="Pavel Režný, muzikálový herec Divadla J. K. Tyla v Plzni a držitel Ceny Thálie. Termíny představení, vstupenky, rozhovory a kontakt.">
-<link rel="stylesheet" href="style.css?v=nav3">
+<link rel="stylesheet" href="style.css?v=stage1">
 <link rel="icon" href="public/_assets/images/3302dd26d6ef4be96ba48eef969837e8.png" sizes="192x192">
 <link rel="apple-touch-icon" href="public/_assets/images/412018e77dbdcd72cebff7fc159cacff.png" sizes="180x180">
 <meta name="theme-color" content="#161515">
@@ -42,11 +42,11 @@
 </button>
 <nav id="menu" popover aria-label="Hlavní navigace" onclick="if(event.target.closest('a')) this.hidePopover()">
 <a href="#nahoru">Úvod</a>
+<a href="#oceneni">Ocenění</a>
 <a href="#bio">BIO</a>
 <a href="#vzdelani">Vzdělání</a>
 <a href="#role">Výběr z rolí</a>
 <a href="#aktivity">Další umělecké aktivity</a>
-<a href="#oceneni">Ocenění</a>
 <a href="#tisk">Tisk</a>
 <a href="#media">Videa a rozhovory</a>
 <a href="#program">Termíny</a>
@@ -55,14 +55,30 @@
 </nav>
 </div>
 <header>
-<img class="portrait" src="public/_assets/media/de278525f9b8525923020e8b76399b37.jpg" alt="Pavel Režný" fetchpriority="high">
+<div class="stage" role="region" aria-label="Fotografie z inscenací DJKT" aria-roledescription="karusel" tabindex="0">
+<figure class="current" data-title="Rebecca" data-url="https://www.djkt.eu/repertoar/rebecca-2025"><img draggable="false" fetchpriority="high" src="photos/rebecca-web-root-5215hd.jpg" alt="Pavel Režný jako Jack Favell v Rebecce"></figure>
+<figure data-title="Jesus Christ Superstar" data-url="https://www.djkt.eu/repertoar/jesus-christ-superstar-2023"><img draggable="false" src="photos/jesus-web-root-4635.jpg" alt="Charlotte Režná a Pavel Režný v Jesus Christ Superstar"></figure>
+<figure data-title="Obejmout vlny" data-url="https://www.djkt.eu/repertoar/obejmout-vlny-2026"><img draggable="false" src="photos/obejmout-vlny-web-root-6890.jpg" alt="Pavel Režný a Kateřina Marie Fialová v Obejmout vlny"></figure>
+<figure data-title="Klec bláznů" data-url="https://www.djkt.eu/repertoar/klec-blaznu-la-cage-aux-folles-2024"><img draggable="false" src="photos/klec-blaznu-original-root-1916.jpg" alt="Pavel Režný se souborem muzikálu Klec bláznů"></figure>
 <div class="intro">
+<div class="tag">Herec / Zpěvák / Dirigent</div>
 <h1>Pavel Režný</h1>
-<div class="tag">Herec/Zpěvák/Dirigent</div>
 <a class="honour" href="#oceneni">Cena Thálie 2020</a>
+</div>
+<div class="controls">
+<a class="production" href="https://www.djkt.eu/repertoar/rebecca-2025" aria-live="polite">Rebecca ↗</a>
+<button class="back" aria-label="Předchozí fotografie">←</button>
+<output>01 / 04</output>
+<button class="forward" aria-label="Další fotografie">→</button>
+</div>
+</div>
+<div class="playbill" hidden>
+<div class="bill-head"><h2>Nejbližší termíny</h2><a href="#program">Celý program ↓</a></div>
+<div class="shows"></div>
 </div>
 </header>
 <main>
+<section id="oceneni"><h2>Ocenění</h2><article><strong>Cena Thálie v oboru muzikál, opereta a jiný hudebně-dramatický žánr</strong><small>Smrt, Elisabeth, 2020</small></article><article><strong>Nejlepší mužský herecký výkon roku, obor muzikál – redakční volba i-divadlo.cz</strong><small>Smrt, Elisabeth, 2019</small></article><article><strong>Užší nominace na Cenu Thálie v oboru muzikál, opereta a jiný hudebně-dramatický žánr</strong><small>Tony, West Side Story, 2018</small></article><article><strong>Nejlepší mužský herecký výkon roku, komplexní výsledky – volba čtenářů i-divadlo.cz</strong><small>Smrt, Elisabeth, 2019</small></article><article><strong>Širší nominace na Cenu Thálie v oboru muzikál, opereta a jiný hudebně dramatický žánr</strong><small>Joe Gillis, Sunset Boulevard, 2022</small></article><article><strong>Cena ředitele Divadla Josefa Kajetána Tyla v Plzni za mimořádný umělecký výkon pro umělce do 30 let</strong><small>Tony, West Side Story, 2017</small></article><article><strong>Muzikálový herec roku 2023, magazín musical-opereta</strong><small>Ježíš Nazaretský, Jesus Christ Superstar, 2024</small></article><article><strong>Užší nominace na Cenu Thálie v oboru muzikál, opereta a jiný hudebně-dramatický žánr</strong><small>Ježíš Nazaretský, Jesus Christ Superstar, 2024</small></article><article><strong>Nejlepší mužský herecký výkon roku, obor muzikál – volba čtenářů i-divadlo.cz</strong><small>Ježíš Nazaretský, Jesus Christ Superstar, 2024</small></article></section>
 <section id="bio">
 <div class="about">
 <img loading="lazy" src="public/_assets/media/380963bc81eb81c62977ec0f5e460ab8.jpg" alt="Pavel Režný u klavíru" width="1500" height="2248">
@@ -113,7 +129,6 @@
 <article><img src="photos/MAGKYrdbpuQ.webp" loading="lazy" decoding="async" alt=""><h3>Asistence</h3><ul><li>Kozí válka, DJKT Plzeň, 2022</li><li>Green Day&#x27;s American Idiot, DJKT Plzeň, 2020</li><li>Billy Elliot, DJKT Plzeň, 2019</li></ul></article>
 <article><img src="photos/MAGKYq3l2hc.webp" loading="lazy" decoding="async" alt=""><h3>Lektor zpěvu a hry na klavír</h3><ul><li>Centrum umění a pohybu (Andílci Plzeň), Plzeň, 2018 – současnost</li></ul></article>
 <article><img src="photos/MAGKYrAVuY8.webp" loading="lazy" decoding="async" alt=""><h3>Moderace</h3><ul><li>Mezinárodní crossfitové závody Bohemian throwdown 2025 (cz/en), Plzeň</li><li>Mezinárodní crossfitové závody Bohemian throwdown 2024 (cz/en), Plzeň</li><li>Mezinárodní crossfitové závody Bohemian throwdown 2022 (cz/en), Plzeň</li></ul></article></div></section>
-<section id="oceneni"><h2>Ocenění</h2><article><strong>Cena Thálie v oboru muzikál, opereta a jiný hudebně-dramatický žánr</strong><small>Smrt, Elisabeth, 2020</small></article><article><strong>Nejlepší mužský herecký výkon roku, obor muzikál – redakční volba i-divadlo.cz</strong><small>Smrt, Elisabeth, 2019</small></article><article><strong>Užší nominace na Cenu Thálie v oboru muzikál, opereta a jiný hudebně-dramatický žánr</strong><small>Tony, West Side Story, 2018</small></article><article><strong>Nejlepší mužský herecký výkon roku, komplexní výsledky – volba čtenářů i-divadlo.cz</strong><small>Smrt, Elisabeth, 2019</small></article><article><strong>Širší nominace na Cenu Thálie v oboru muzikál, opereta a jiný hudebně dramatický žánr</strong><small>Joe Gillis, Sunset Boulevard, 2022</small></article><article><strong>Cena ředitele Divadla Josefa Kajetána Tyla v Plzni za mimořádný umělecký výkon pro umělce do 30 let</strong><small>Tony, West Side Story, 2017</small></article><article><strong>Muzikálový herec roku 2023, magazín musical-opereta</strong><small>Ježíš Nazaretský, Jesus Christ Superstar, 2024</small></article><article><strong>Užší nominace na Cenu Thálie v oboru muzikál, opereta a jiný hudebně-dramatický žánr</strong><small>Ježíš Nazaretský, Jesus Christ Superstar, 2024</small></article><article><strong>Nejlepší mužský herecký výkon roku, obor muzikál – volba čtenářů i-divadlo.cz</strong><small>Ježíš Nazaretský, Jesus Christ Superstar, 2024</small></article></section>
 <section id="tisk"><h2>Tisk</h2><div class="grid"><article><img src="photos/tisk-novinky-portret.webp" loading="lazy" decoding="async" alt="Portrét Pavla Režného"><small>Novinky.cz · 16. 11. 2026 · Foto: Irena Štěrbová</small><h3><a href="https://www.novinky.cz/clanek/kultura-divadlo-herec-pavel-rezny-s-manzelkou-jsme-si-nejvetsimi-kritiky-ale-na-jevisti-nas-spojuje-duvera-40607730">S manželkou jsme si největšími kritiky, ale na jevišti nás spojuje důvěra ↗</a></h3><p>Pavel Režný o tom, jak střídá jeviště s dirigentským pultem a jak s Charlotte zkoušeli Sestru v akci.</p></article>
 <article><img src="photos/tisk-blesk-ina.jpg" loading="lazy" decoding="async" alt="Pavel Režný v černém společenském oděvu na Cenách Thálie"><small>Blesk.cz · 9. 11. 2026 · Foto: Profimedia</small><h3><a href="https://www.blesk.cz/clanek/celebrity-modni-policie/852276/moda-vyznamnych-udalosti-ocima-iny-t-velke-vecerni-a-jeste-vetsi-prohresky.html">Móda významných událostí očima Iny T. ↗</a></h3><p>Ina T. hodnotí, jak Pavel Režný pojal slavnostní dress code při předávání Cen Thálie.</p></article>
 <article><img src="photos/tisk-prima-thalie.jpg" loading="lazy" decoding="async" alt="Pavel Režný v Národním divadle na Cenách Thálie"><small>Prima Ženy · 5. 10. 2026 · Foto: Profimedia.cz</small><h3><a href="https://zeny.iprima.cz/modni-alarm-z-thalii-elegan-roku-byl-petr-narozny-523536">Módní alarm z Thálií ↗</a></h3><p>Mezi hosty, jejichž oblečení zaujalo módní redakci, byl i Pavel Režný.</p></article></div><details><summary>Další články (20)</summary><div class="grid"><article><img src="photos/tisk-blesk-thalie.jpg" loading="lazy" decoding="async" alt="Pavel Režný při příchodu na Ceny Thálie"><small>Blesk.cz · 3. 10. 2026 · Foto: Martin Hykl / Blesk, CNC</small><h3><a href="https://www.blesk.cz/clanek/celebrity-ceske-celebrity/849606/divocina-na-cenach-thalie-muzske-bradavky-daniela-spinar-jako-ruda-sonja-a-polivka-s-vnadnou-kraskou.html">Divočina na Cenách Thálie ↗</a></h3><p>Reportáž z příchodu hostů do Národního divadla zachycuje i Pavla Režného a jeho volbu večerního oblečení.</p></article>
@@ -160,7 +175,7 @@
 <p>Pavel Režný</p>
 <a class="mail" href="mailto:reznyjr@yahoo.com">reznyjr@yahoo.com</a>
 <p><a href="https://www.instagram.com/pavel_rezny/">Instagram ↗</a>　<a href="https://www.facebook.com/pavel.rezny.5/?locale=cs_CZ">Facebook ↗</a></p>
-<small>Foto: Martina Root, Irena Štěrbová, web DJKT, soukromý archiv</small>
+<small>Úvodní galerie: Martina Root / DJKT Plzeň<br>Foto: Martina Root, Irena Štěrbová, web DJKT, soukromý archiv</small>
 <a href="#nahoru">Zpět nahoru ↑</a>
 </footer>
 <div class="social">
@@ -197,6 +212,7 @@
 </div>
 <script>
 (() => {
+  const bill = document.querySelector(".playbill");
   const panel = document.querySelector('#upcoming');
   const dock = panel.parentElement;
   document.addEventListener('click', event => {
@@ -229,7 +245,8 @@
       }
       panel.dataset.initialized = 'true';
     }
-    panel.hidden = !first;
+    bill.hidden = panel.hidden = !first;
+    bill.querySelector('.shows').replaceChildren(...next.map(time => time.closest('article').cloneNode(true)));
     panel.querySelector('.dates').replaceChildren(...next.map(time => time.closest('article').cloneNode(true)));
   }
   refresh();
@@ -237,4 +254,5 @@
   document.addEventListener('visibilitychange', refresh);
 })();
 </script>
+<script src="stage.js"></script>
 </body></html>
