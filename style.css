@@ -141,28 +141,29 @@ blockquote{font-family:Georgia,serif;font-weight:400;font-style:italic}
 }
 
 /* Úvodní galerie */
-header{background:#060c13;padding-bottom:38px}
+header{background:#060c13;padding-bottom:clamp(26px,3vw,38px)}
 .stage{position:relative;isolation:isolate;height:clamp(390px,61svh,820px);overflow:hidden;user-select:none}
 .slides,.stage:after{position:absolute;inset:0}
-.slides{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.slides:active{cursor:grabbing}
+.slides{display:flex;cursor:grab;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .slides figure{margin:0;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
 .stage:after,.intro,.controls{pointer-events:none}
 .stage:after{z-index:1}
 .intro,.controls{z-index:2}
-.stage a,.stage button{pointer-events:auto}
+.stage a{pointer-events:auto}
 .tickets{margin-top:16px;text-shadow:none;padding:12px 22px}
+.stage figure[data-title="Vánoční koleda"] img{object-position:center 21%}
+.stage figure[data-title="My Fair Lady"] img{object-position:31% 35%}
+.stage figure[data-title="Dracula"] img{object-position:58% 22%}
 .stage img{display:block;width:100%;height:100%;object-fit:cover;object-position:55% 40%}
 .stage:after{content:"";background:linear-gradient(90deg,#030812df,transparent 69%),linear-gradient(transparent 55%,#060c13)}
 .intro{position:absolute;left:6%;top:44%;transform:translateY(-50%);text-align:center;text-shadow:0 2px 18px #0009}
 h1{font:400 clamp(66px,8.2vw,160px)/1.12 Georgia,serif;letter-spacing:-.06em;margin:10px 0 0;color:#ffefc5}
-.tag,.production,.controls output,.bill-head a,.shows a{font:500 13px/1.4 var(--font);text-transform:uppercase;letter-spacing:.13em}
+.tag,.production,.bill-head a,.shows a{font:500 13px/1.4 var(--font);text-transform:uppercase;letter-spacing:.13em}
 .tag{letter-spacing:.26em}
 .controls,.bill-head{display:flex;align-items:center;gap:14px}
 .controls{position:absolute;bottom:40px;right:6%;left:6%}
 .production{margin-right:auto}
-.controls button{font:22px/1 Arial;width:44px;height:44px;flex:none;border:1px solid #fdeab17a;border-radius:50%;background:#050a1277;color:var(--accent);cursor:pointer}
-.controls button:hover{background:#fdeab1;color:#060c13}
-.controls output{color:var(--accent);white-space:nowrap}
 .playbill{position:relative;width:min(88%,1300px);margin:-12px auto 0}
 .bill-head{justify-content:space-between;margin-bottom:16px}
 main section h2,footer h2,.bill-head h2{font:400 clamp(26px,3vw,48px)/1.2 var(--font);text-transform:uppercase;letter-spacing:.1em;background:linear-gradient(70deg,#d2ab78,#fdeab1);background-clip:text;color:transparent;width:fit-content}
@@ -178,15 +179,14 @@ main section h2,footer h2,.bill-head h2{font:400 clamp(26px,3vw,48px)/1.2 var(--
 #oceneni article:first-of-type strong{max-width:28em}
 #oceneni article:not(:first-of-type){text-align:left}
 @media(max-width:740px){
- header{padding-bottom:26px}
  .stage{height:clamp(350px,50svh,560px)}
  .stage img{object-position:65% 40%}
- .stage figure:nth-child(2) img{object-position:77% center}
+ .stage figure:nth-child(2) img{object-position:center}
  .stage figure:nth-child(3) img{object-position:44% center}
  .stage:after{background:linear-gradient(transparent 23%,#060c1380 52%,#060c13 99%)}
  .intro{inset:auto 0 92px;transform:none}
  h1{font-size:14vw}
- .tag,.production,.controls output,.bill-head a,.shows a{font-size:11px;letter-spacing:.08em}
+ .tag,.production,.bill-head a,.shows a{font-size:11px;letter-spacing:.08em}
  .tag{letter-spacing:.2em}
  .controls{bottom:38px;gap:8px}
  .shows{grid-template-columns:1fr;gap:7px}
@@ -208,6 +208,6 @@ main section h2,footer h2,.bill-head h2{font:400 clamp(26px,3vw,48px)/1.2 var(--
  .tickets{margin-top:8px;padding:10px 18px;font-size:14px}
  .intro{bottom:100px}
  .controls{bottom:27px}
- .production{max-width:48%}
+ .production{max-width:100%}
  #program a[href]{justify-self:end}
 }

@@ -2,8 +2,6 @@
   const stage = document.querySelector('.stage');
   const track = stage.querySelector('.slides');
   const caption = stage.querySelector('.production');
-  const count = stage.querySelector('output');
-  const number = n => String(n).padStart(2, '0');
   const index = () => Math.round(track.scrollLeft / track.clientWidth);
   function update() {
     const slides = track.children;
@@ -14,7 +12,6 @@
       caption.textContent = slide.dataset.title + ' ↗';
       caption.href = slide.dataset.url;
     }
-    count.value = number(i + 1) + ' / ' + number(slides.length);
   }
   function show(step) {
     const n = track.childElementCount;
@@ -25,8 +22,20 @@
     });
   }
   track.addEventListener('scroll', update, {passive: true});
-  stage.querySelector('.back').onclick = () => show(-1);
-  stage.querySelector('.forward').onclick = () => show(1);
+  // Touch and trackpad use native scrolling. A mouse drag advances one frame.
+  let startX = null;
+  track.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    startX = event.clientX;
+    track.setPointerCapture(event.pointerId);
+  });
+  track.addEventListener('pointerup', event => {
+    if (startX === null || event.pointerType !== 'mouse') return;
+    const distance = event.clientX - startX;
+    startX = null;
+    if (Math.abs(distance) > 30) show(distance < 0 ? 1 : -1);
+  });
+  track.addEventListener('lostpointercapture', () => startX = null);
   stage.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();

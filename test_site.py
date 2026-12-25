@@ -106,7 +106,7 @@ class SiteTest(unittest.TestCase):
         html = build(self.db)
         menu = html.split('<nav id="menu"')[1].split('</nav>')[0]
         anchors = re.findall(r'href="#([^"]+)"', menu)
-        self.assertEqual(anchors, ['nahoru', 'program', 'oceneni', 'bio', 'vzdelani', 'role', 'aktivity',
+        self.assertEqual(anchors, ['nahoru', 'bio', 'oceneni', 'program', 'vzdelani', 'role', 'aktivity',
                                    'tisk', 'media', 'nabidka', 'kontakt'])
         self.assertEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
         self.assertIn('popovertarget="menu"', html)
@@ -115,6 +115,11 @@ class SiteTest(unittest.TestCase):
         self.assertIn('Herec / Zpěvák / Dirigent', header)
         self.assertEqual(len(set(re.findall(r'data-title="([^"]+)"', header))), 11)
         self.assertIn('class="shows"', header)
-        self.assertIn('src="stage.js?v=2"', html)
+        self.assertIn('href="#media">Videa</a>', menu)
+        self.assertNotIn('<output>', header)
+        self.assertNotIn('<button', header)
+        self.assertIn('photos/dracula-dekovacka.jpg', header)
+        self.assertLess(html.index('class="shows"'), html.index('id="program"'))
+        self.assertIn('src="stage.js?v=3"', html)
         social = html.split('<div class="social">')[1].split("</div>")[0]
         self.assertEqual(re.findall(r'aria-label="([^"]+)"', social), ["Instagram", "Facebook", "E-mail"])
