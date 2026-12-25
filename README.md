@@ -1,6 +1,6 @@
 # Pavel Režný
 
-[Veřejný web](https://pscolkavaclav.github.io/pavlik-test/) používá přímo `index.html`, `style.css` a soubory v `photos/` a `public/_assets/`. GitHub Pages publikuje kořen větve `main`. Soubor `.nojekyll` umožňuje načítat i složky s podtržítkem.
+[Veřejný web](https://pscolkavaclav.github.io/pavelreznycz/) používá přímo `index.html`, `style.css` a soubory v `photos/` a `public/_assets/`. GitHub Pages publikuje kořen větve `main`. Soubor `.nojekyll` umožňuje načítat i složky s podtržítkem.
 
 ## Úpravy webu
 
