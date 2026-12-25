@@ -1,8 +1,9 @@
+// Navigace
 (() => {
   const bar = document.querySelector('.bar');
   const menu = [...bar.querySelectorAll('#menu a')];
   const sections = menu.map(link => document.querySelector(link.hash));
-  // Keep the mobile shortcuts and show the current section even when it has no shortcut.
+  // Na telefonu zůstávají zkratky a k nim právě zobrazená sekce, i když zkratku nemá.
   const quick = bar.querySelector('.quick');
   const shortcuts = new Set([...quick.children].map(link => link.hash));
   quick.replaceChildren(...menu.map(link => {
@@ -12,11 +13,15 @@
     if (!shortcuts.has(link.hash)) copy.classList.add('extra');
     return copy;
   }));
+  bar.querySelector('#menu').addEventListener('click', event => {
+    if (event.target.closest('a')) event.currentTarget.hidePopover();
+  });
+
   const links = bar.querySelectorAll('a[href^="#"]');
   let current;
 
   function updateNavigation() {
-    // The short contact section may never reach the top of a tall screen.
+    // Krátký kontakt na vysoké obrazovce nikdy nedojede až nahoru.
     const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
     const marker = bar.offsetHeight + 1;
     const active = bottom ? sections.at(-1) :
@@ -35,6 +40,7 @@
   updateNavigation();
 })();
 
+// Úvodní galerie
 (() => {
   const stage = document.querySelector('.stage');
   const track = stage.querySelector('.slides');
@@ -74,7 +80,7 @@
     });
   }
   track.addEventListener('scroll', update, {passive: true});
-  // Touch and trackpad use native scrolling. A mouse drag advances one frame.
+  // Dotyk a trackpad posouvají přirozeně. Tažení myší přepne o jednu fotografii.
   let startX = null;
   track.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
@@ -104,4 +110,76 @@
     else img.addEventListener('error', skip, {once:true});
   }
   update();
+})();
+
+// Plovoucí panely
+(() => {
+  const dock = document.querySelector('.dock');
+  document.addEventListener('click', event => {
+    if (!dock.contains(event.target) || event.target.closest('a')) {
+      dock.querySelectorAll('details[open]').forEach(item => item.open = false);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    const active = dock.querySelector('details[open]');
+    if (event.key === 'Escape' && active) {
+      active.open = false;
+      active.querySelector('summary').focus();
+    }
+  });
+})();
+
+// Termíny. Stejná pravidla používá build.py, tady se drží aktuální i mezi sestaveními.
+(() => {
+  const HOUR = 3600000;
+  const program = document.querySelector('#program');
+  const bill = document.querySelector('.playbill');
+  const panel = document.querySelector('#upcoming');
+  const clock = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  // Pražský čas ve stejném tvaru jako v atributu datetime, bez ohledu na pásmo návštěvníka.
+  const prague = (shift = 0) => clock.format(Date.now() - shift).replace(' ', 'T');
+  const start = time => time.dateTime.slice(0, 16);
+  let first;
+
+  function updatePast() {
+    const finished = prague(3 * HOUR);
+    const expired = prague(7 * 24 * HOUR);
+    for (const time of program.querySelectorAll('time')) {
+      const show = time.closest('article');
+      if (start(time) < expired) {
+        const month = show.closest('details');
+        show.remove();
+        if (!month.querySelector('article')) month.remove();
+      } else if (start(time) <= finished && !show.querySelector('.past')) {
+        const label = document.createElement('span');
+        label.className = 'past';
+        label.textContent = 'Proběhlo';
+        show.lastElementChild.replaceWith(label);
+      }
+    }
+  }
+
+  function refresh() {
+    updatePast();
+    const now = prague();
+    const next = [...program.querySelectorAll('time')].filter(time => start(time) > now).slice(0, 3);
+    if (first === next[0]) return;
+    // Měsíc s nejbližším termínem otevřít jen při načtení, potom rozhoduje návštěvník.
+    if (!first) {
+      const current = next[0].closest('details');
+      for (const month of program.querySelectorAll('details')) month.open = month === current;
+    }
+    first = next[0];
+    bill.hidden = panel.hidden = !first;
+    const copies = () => next.map(time => time.closest('article').cloneNode(true));
+    bill.querySelector('.shows').replaceChildren(...copies());
+    panel.querySelector('.dates').replaceChildren(...copies());
+  }
+
+  refresh();
+  setInterval(refresh, 30000);
+  document.addEventListener('visibilitychange', refresh);
 })();

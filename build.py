@@ -1,179 +1,215 @@
-"""Generate the GitHub Pages entry point from the local content database."""
-from collections import defaultdict
-from contextlib import closing
-from datetime import datetime
+"""Sestaví index.html ze šablony a dat ve složce data/.
+
+Zároveň přesune termíny starší než týden z data/terminy.json do ročních
+souborů data/archiv/<rok>.json, aby seznam termínů nerostl donekonečna.
+"""
+import hashlib
+import json
+from datetime import datetime, timedelta
 from html import escape
 from itertools import groupby
-import json
-import re
+from pathlib import Path
 from string import Template
+from zoneinfo import ZoneInfo
 
-from updates import EVENT_INFO, PRESS, TICKETS
-from content_db import ROOT, SOURCE, connect, initialize, texts
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / 'data'
+WEB = 'https://pavelrezny.cz/'
+PRAHA = ZoneInfo('Europe/Prague')
+
+# Stejné hodnoty používá stage.js, který stránku upravuje mezi sestaveními.
+DELKA = timedelta(hours=3)
+UCHOVAT = timedelta(days=7)
+
+MESICE = ('Leden', 'Únor', 'Březen', 'Duben', 'Květen', 'Červen', 'Červenec',
+          'Srpen', 'Září', 'Říjen', 'Listopad', 'Prosinec')
 
 
-def link(url, label):
-    if not url:
-        return f'<span>{label}</span>'
-    attrs = ' target="_blank" rel="noopener"' if url.startswith(('https://', 'http://', '//')) else ''
-    return f'<a href="{escape(url)}"{attrs}>{label}</a>'
+# --- Data ---
+
+def nacti(nazev):
+    return json.loads((DATA / f'{nazev}.json').read_text(encoding='utf-8'))
 
 
-def group(title, body):
-    if not body:
+def uloz_terminy(soubor, terminy):
+    """Jeden termín na řádek, aby se soubor dobře upravoval ručně."""
+    radky = ',\n'.join('  ' + json.dumps(t, ensure_ascii=False) for t in terminy)
+    soubor.parent.mkdir(parents=True, exist_ok=True)
+    soubor.write_text(f'[\n{radky}\n]\n' if terminy else '[]\n', encoding='utf-8')
+
+
+def zacatek(termin):
+    return datetime.fromisoformat(termin['datum']).replace(tzinfo=PRAHA)
+
+
+def archivuj(ted, slozka=DATA):
+    """Přesune termíny starší než týden do archivu a vrátí zbývající."""
+    soubor = slozka / 'terminy.json'
+    puvodni = json.loads(soubor.read_text(encoding='utf-8'))
+    terminy = sorted(puvodni, key=lambda t: t['datum'])
+    stare = [t for t in terminy if zacatek(t) < ted - UCHOVAT]
+    aktualni = [t for t in terminy if zacatek(t) >= ted - UCHOVAT]
+    # Nejdřív zapsat archiv. Při přerušení tak termín nikdy nezmizí z obou míst.
+    for rok, skupina in groupby(stare, key=lambda t: t['datum'][:4]):
+        archiv = slozka / 'archiv' / f'{rok}.json'
+        ulozene = json.loads(archiv.read_text(encoding='utf-8')) if archiv.is_file() else []
+        nove = [t for t in skupina if t not in ulozene]
+        uloz_terminy(archiv, sorted(ulozene + nove, key=lambda t: t['datum']))
+    if aktualni != puvodni:
+        uloz_terminy(soubor, aktualni)
+    return aktualni
+
+
+# --- HTML ---
+
+def odkaz(url, text, trida=''):
+    trida = f' class="{trida}"' if trida else ''
+    return f'<a{trida} href="{escape(url)}" target="_blank" rel="noopener">{escape(text)}</a>'
+
+
+def foto(soubor, popis=''):
+    return f'<img src="{escape(soubor)}" loading="lazy" decoding="async" alt="{escape(popis)}">'
+
+
+def odstavce(texty):
+    return ''.join(f'<p>{escape(text)}</p>' for text in texty)
+
+
+def rozbalovaci(nadpis, obsah, otevrit=False):
+    return f'<details{" open" if otevrit else ""}><summary>{nadpis}</summary>{obsah}</details>'
+
+
+def radek(nazev, popis):
+    return f'<article><strong>{escape(nazev)}</strong><small>{popis}</small></article>'
+
+
+def mrizka(karty, limit, nadpis=''):
+    """Prvních `limit` karet je vidět hned, zbytek po rozbalení."""
+    def obal(vyber):
+        return '<div class="grid">' + '\n'.join(vyber) + '</div>'
+    dalsi = karty[limit:]
+    return obal(karty[:limit]) + (rozbalovaci(f'{nadpis} ({len(dalsi)})', obal(dalsi)) if dalsi else '')
+
+
+def akce_terminu(termin, ted):
+    if zacatek(termin) + DELKA <= ted:
+        return '<span class="past">Proběhlo</span>'
+    if not termin.get('odkaz'):
+        return f'<span>{escape(termin["stav"])}</span>'
+    trida = 'ticket' if termin['stav'] == 'Vstupenky' else ''
+    return odkaz(termin['odkaz'], termin['stav'], trida)
+
+
+def program(terminy, ted):
+    if not terminy:
+        return '<p>Momentálně nejsou vypsané žádné termíny.</p>'
+    budouci = [t for t in terminy if zacatek(t) > ted]
+    otevreny = (budouci or terminy)[0]['datum'][:7]
+    casti = []
+    for mesic, skupina in groupby(terminy, key=lambda t: t['datum'][:7]):
+        radky = []
+        for t in skupina:
+            d = zacatek(t)
+            radky.append(f'<article><time datetime="{d:%Y-%m-%dT%H:%M:%S}">{d.day}. {d.month}. · {d:%H:%M}</time>'
+                         f'<strong>{escape(t["nazev"])}</strong>{akce_terminu(t, ted)}</article>')
+        nadpis = f'{MESICE[d.month - 1]} {d.year}'
+        casti.append(rozbalovaci(nadpis, '\n'.join(radky), mesic == otevreny))
+    return '\n'.join(casti)
+
+
+def karta_role(role):
+    popis = role.get('popis_fotky', f'Pavel Režný jako {role["nazev"]}')
+    return (f'<article>{foto(role["foto"], popis)}<h3>{escape(role["nazev"])}</h3>'
+            f'<small>{role["rok"]} · {escape(role["misto"])}</small></article>')
+
+
+def karta_aktivity(aktivita):
+    prace = ''.join(f'<li>{escape(p)}</li>' for p in aktivita['prace'])
+    return (f'<article>{foto(aktivita["foto"], aktivita["popis_fotky"])}'
+            f'<h3>{escape(aktivita["nazev"])}</h3><ul>{prace}</ul></article>')
+
+
+def karta_clanku(clanek):
+    dalsi = ''.join(odkaz(o['odkaz'], o['nazev']) for o in clanek.get('dalsi_odkazy', []))
+    return (f'<article>{foto(clanek["foto"], clanek["popis_fotky"])}<small>{escape(clanek["zdroj"])}</small>'
+            f'<h3>{odkaz(clanek["odkaz"], clanek["titulek"])}</h3><p>{escape(clanek["popis"])}</p>{dalsi}</article>')
+
+
+def karta_videa(video):
+    nazev = escape(video['nazev'])
+    if 'video' in video:
+        nahled = (f'<video controls playsinline preload="none" aria-label="{nazev}" '
+                  f'poster="{escape(video["foto"])}" src="{escape(video["video"])}"></video>')
+    else:
+        nahled = foto(video['foto'])
+    return (f'<article>{nahled}<div><h3>{nazev}</h3>{odstavce(video["text"])}'
+            f'{odkaz(video["odkaz"], "Přejít na záznam")}</div></article>')
+
+
+# --- Údaje pro vyhledávače ---
+
+def udalosti(terminy, mista, ted):
+    """Veřejná budoucí představení se známým místem jako schema.org TheaterEvent."""
+    vysledek = []
+    for t in terminy:
+        if zacatek(t) <= ted or t['stav'] == 'Zadáno' or t.get('misto') not in mista:
+            continue
+        adresa = mista[t['misto']]
+        udalost = {
+            '@type': 'TheaterEvent',
+            'name': t['nazev'],
+            'startDate': zacatek(t).isoformat(),
+            'eventStatus': 'https://schema.org/EventScheduled',
+            'eventAttendanceMode': 'https://schema.org/OfflineEventAttendanceMode',
+            'image': f'{WEB}photos/pavel-rezny.jpg',
+            'location': {
+                '@type': 'Place',
+                'name': t['misto'],
+                'address': {
+                    '@type': 'PostalAddress',
+                    'streetAddress': adresa['ulice'],
+                    'addressLocality': adresa['mesto'],
+                    'postalCode': adresa['psc'],
+                    'addressCountry': 'CZ',
+                },
+            },
+            'performer': {'@type': 'Person', '@id': f'{WEB}#pavel-rezny', 'name': 'Pavel Režný'},
+        }
+        if t.get('odkaz'):
+            dostupnost = 'SoldOut' if t['stav'] == 'Vyprodáno' else 'InStock'
+            udalost['offers'] = {'@type': 'Offer', 'url': t['odkaz'],
+                                 'availability': f'https://schema.org/{dostupnost}'}
+        vysledek.append(udalost)
+    if not vysledek:
         return ''
-    return f'<details><summary>{title}</summary>{body}</details>'
+    data = json.dumps({'@context': 'https://schema.org', '@graph': vysledek}, ensure_ascii=False)
+    return f'<script type="application/ld+json">{data.replace("<", chr(92) + "u003c")}</script>\n'
 
 
-def entry(title, subtitle):
-    return f'<article><strong>{title}</strong><small>{subtitle}</small></article>'
+# --- Sestavení ---
+
+def verze(soubor):
+    """Otisk obsahu v adrese souboru. Po změně si ho prohlížeč stáhne znovu."""
+    return hashlib.sha256((ROOT / soubor).read_bytes()).hexdigest()[:8]
 
 
-def schedule(events):
-    months = {12: 'Prosinec', 1: 'Leden', 2: 'Únor', 3: 'Březen'}
-    result = []
-    for (year, month), dates in groupby(sorted(events), lambda e: (e[0].year, e[0].month)):
-        rows = ''.join(
-            f'<article><time datetime="{date.isoformat()}">{date.day}. {month}. · {date:%H:%M}</time>'
-            f'<strong>{name}</strong>{action}</article>'
-            for date, name, action in dates
-        )
-        result.append(group(f'{months[month]} {year}', rows))
-    return ''.join(result).replace('<details>', '<details open>', 1)
-
-
-def clean(text):
-    return escape(text.strip().replace('Mamma mia!', 'Mamma Mia!').replace(' - ', ' – ')
-                  .replace('cenu thálie', 'Cenu Thálie')
-                  .replace('širší nominace', 'Širší nominace')
-                  .replace('muzikál- redakční', 'muzikál – redakční')
-                  .replace('divadla josefa kajetána tyla v plzni', 'Divadla Josefa Kajetána Tyla v Plzni')
-                  .replace('mimořádný mělecký', 'mimořádný umělecký')
-                  .replace('(Andílci Plzeň,', '(Andílci Plzeň),'))
-
-
-def paragraphs(lines):
-    return ''.join(f'<p>{clean(line)}</p>' for line in lines)
-
-
-ALTS = {
-    'MAGKS2iOeI4': 'Budova Nové scény Divadla J. K. Tyla v Plzni',
-    'MAGKYar0tBI': 'Pavel Režný při dirigování',
-    'MAGKYrGtCbg': 'Pavel Režný diriguje podle partitury',
-    'MAGKYsXcyi0': 'Pavel Režný u klavíru na jevišti',
-    'MAGKYrdbpuQ': 'Pavel Režný u dirigentského pultu',
-    'MAGKYq3l2hc': 'Pavel Režný hraje na klavír',
-    'MAGKYrAVuY8': 'Pavel Režný moderuje s mikrofonem v ruce',
-}
-
-
-def photo(elements, alt=None):
-    for identifier in re.findall(r'"A\?": "d", "A": "(MA[\w-]+)"', elements):
-        path = f'photos/{identifier}.webp'
-        if (ROOT / path).is_file():
-            if alt is not None:
-                alt = ALTS.get(identifier, alt)
-            return f'<img src="{path}" loading="lazy" decoding="async" alt="{alt or ""}">'
-    raise ValueError('Chybí fotografie položky')
-
-
-def gallery(items, limit, label):
-    def grid(cards):
-        return '<div class="grid">' + '\n'.join(cards) + '</div>'
-    rest = items[limit:]
-    return grid(items[:limit]) + (group(f'{label} ({len(rest)})', grid(rest)) if rest else '')
-
-
-def build(db):
-    source = json.loads(SOURCE)['page']
-    pages = source['A']['A']
-    sections = defaultdict(list)
-    events = []
-    for row in db.execute('SELECT * FROM items WHERE deleted_at IS NULL ORDER BY id'):
-        elements = json.loads(row['elements']).values()
-        lines = [clean(t) for e in elements for t in texts(e) if t != 'Read more']
-        urls = re.findall(r'https?://[^" ]+', row['elements'])
-        url = urls[0] if urls else ''
-        section = row['section']
-        if section == 'terminy':
-            date, name, label = lines
-            start = datetime.strptime(date, '%d.%m.%Y, %H:%M')
-            key = start.isoformat(' ', timespec='minutes')
-            if key in TICKETS:
-                url = f'https://rezervace.plzenskavstupenka.cz/Hall/Event?eventId={TICKETS[key]}&mrsid=6'
-                label = 'Vstupenky'
-            elif key in EVENT_INFO:
-                url, label = EVENT_INFO[key]
-            events.append((start, name, link(url, label)))
-            continue
-        if section == 'role':
-            year, role, venue = lines
-            item = f'<article>{photo(row["elements"], f"Pavel Režný jako {role}")}<h3>{role}</h3><small>{year} · {venue}</small></article>'
-            sections[section].append((int(year), item))
-            continue
-        if section == 'aktivity':
-            if lines[-1] == 'Dirigent':
-                lines[:0] = ['Dracula – hudební režie CD, DJKT Plzeň, 2026',
-                             'Jsme (nejen) muzikál!, DJKT Plzeň, 2026']
-            works = ''.join(f'<li>{line}</li>' for line in lines[:-1])
-            item = f'<article>{photo(row["elements"], lines[-1])}<h3>{lines[-1]}</h3><ul>{works}</ul></article>'
-        elif section == 'oceneni':
-            item = entry(lines[0], ' '.join(lines[1:]))
-        elif section == 'tisk':
-            related = ''.join(link(u, 'Další recenze' if 'recenze-' in u else 'Web magazínu')
-                              for u in urls[1:])
-            item = (f'<article>{photo(row["elements"])}<small>{lines[-1]}</small>'
-                    f'<h3>{link(url, lines[-2])}</h3><p>{" ".join(lines[:-2])}</p>{related}</article>')
-        elif section == 'media':
-            description = next(e['c'][0] for e in elements
-                               if e['A?'] == 'H' and e['c'][0]['A?'] == 'K')
-            title = clean(row['label']).replace('prostějovský', 'Prostějovský')
-            title = title[0].upper() + title[1:]
-            video = source['F'][0]
-            if video['id'] in row['elements']:
-                visual = (f'<video controls playsinline preload="none" aria-label="{title}" '
-                          f'poster="public/{video["posterframes"][0]["A"]}" '
-                          f'src="public/{video["files"][0]["url"]}"></video>')
-            else:
-                visual = photo(row['elements'])
-            item = (f'<article>{visual}<div><h3>{title}</h3>{paragraphs(texts(description))}'
-                    f'{link(url, "Přejít na záznam")}</div></article>')
-        sections[section].append(item)
-
-    def page_text(number):
-        return [t for e in pages[number]['E'] for t in texts(e)]
-
-    bio = page_text(1)
-    education = []
-    for cell in pages[2]['E'][0]['c'].values():
-        field, school, period = map(clean, cell['B']['A']['C']['A'])
-        education.append(entry(field, f'{school}<br>{period}'))
-    offer = page_text(24)
-    roles = [html for _, html in sorted(sections['role'], key=lambda x: -x[0])]
-    recent = [
-        f'<article><img src="{image}" loading="lazy" decoding="async" alt="{escape(alt)}">'
-        f'<small>{source} · Foto: {credit}</small><h3>{link(url, title)}</h3><p>{description}</p></article>'
-        for image, alt, credit, source, title, description, url in PRESS
-    ]
-    # The raw template is public too, so only the built page may be indexed.
-    template = Template((ROOT / 'page.html').read_text().replace(
-        'content="noindex"', 'content="max-image-preview:large"'))
-    return template.substitute(
-        bio=clean(bio[1]), quote=clean(bio[2].lstrip('“')),
-        story=paragraphs([bio[3], bio[4].rstrip('”')]),
-        education=paragraphs(page_text(2)[1:]) + ''.join(education),
-        program=schedule(events) or '<p>Momentálně nejsou vypsané žádné termíny.</p>',
-        roles=gallery(roles, 6, 'Další role'),
-        activities=gallery(sections['aktivity'], 6, ''),
-        awards=''.join(sections['oceneni']),
-        press=gallery(recent + sections['tisk'], 4, 'Další články'),
-        media='\n'.join(sections['media']),
-        offer=paragraphs([offer[-1], offer[0].lstrip('“').replace('emailem', 'e-mailem'),
-                          offer[1].rstrip('„')])
+def sestav(terminy, ted):
+    sablona = Template((ROOT / 'sablona.html').read_text(encoding='utf-8'))
+    return sablona.substitute(
+        verze_css=verze('style.css'),
+        verze_js=verze('stage.js'),
+        udalosti=udalosti(terminy, nacti('mista'), ted),
+        program=program(terminy, ted),
+        oceneni=''.join(radek(o['nazev'], escape(o['popis'])) for o in nacti('oceneni')),
+        vzdelani=''.join(radek(v['obor'], f'{escape(v["skola"])}<br>{escape(v["obdobi"])}')
+                         for v in nacti('vzdelani')),
+        role=mrizka([karta_role(r) for r in nacti('role')], 6, 'Další role'),
+        aktivity=mrizka([karta_aktivity(a) for a in nacti('aktivity')], 6),
+        tisk=mrizka([karta_clanku(c) for c in nacti('tisk')], 4, 'Další články'),
+        videa='\n'.join(karta_videa(v) for v in nacti('videa')),
     )
 
 
 if __name__ == '__main__':
-    with closing(connect()) as db:
-        initialize(db)
-        (ROOT / 'index.html').write_text(build(db))
+    nyni = datetime.now(PRAHA)
+    (ROOT / 'index.html').write_text(sestav(archivuj(nyni), nyni), encoding='utf-8')

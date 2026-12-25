@@ -1,0 +1,69 @@
+[
+  {
+    "nazev": "Dirigent",
+    "foto": "photos/aktivity-dirigent.webp",
+    "popis_fotky": "Pavel Režný při dirigování",
+    "prace": [
+      "Dracula – hudební režie CD, DJKT Plzeň, 2026",
+      "Jsme (nejen) muzikál!, DJKT Plzeň, 2026",
+      "Sestra v akci, DJKT Plzeň, 2026",
+      "Dracula, DJKT Plzeň, 2024",
+      "Kozí válka, DJKT Plzeň, 2023",
+      "Něco shnilého, DJKT Plzeň, 2023",
+      "Fun Home, DJKT Plzeň, 2022"
+    ]
+  },
+  {
+    "nazev": "Hudební nastudování",
+    "foto": "photos/aktivity-hudebni-nastudovani.webp",
+    "popis_fotky": "Pavel Režný diriguje podle partitury",
+    "prace": [
+      "Sestra v akci, DJKT Plzeň, 2026",
+      "Fun Home, DJKT Plzeň, 2022",
+      "4XM, DJKT Plzeň, 2021",
+      "Co takhle svatba, princi?, DJKT Plzeň, 2018"
+    ]
+  },
+  {
+    "nazev": "Pěvecké nastudování",
+    "foto": "photos/aktivity-pevecke-nastudovani.webp",
+    "popis_fotky": "Pavel Režný u klavíru na jevišti",
+    "prace": [
+      "Vlny Chodovské tvrze: Legendární muzikálové hity, DJKT Plzeň, 2025",
+      "Jsme muzikál! ve Velkém, DJKT Plzeň, 2023",
+      "Michael Prostějovský Superstar, DJKT Plzeň, 2023",
+      "Jsme muzikál! v Besedě, DJKT Plzeň, 2022",
+      "Fun Home, DJKT Plzeň, 2022",
+      "4XM, DJKT Plzeň, 2021",
+      "Co takhle svatba, princi?, DJKT Plzeň, 2018"
+    ]
+  },
+  {
+    "nazev": "Asistence",
+    "foto": "photos/aktivity-asistence.webp",
+    "popis_fotky": "Pavel Režný u dirigentského pultu",
+    "prace": [
+      "Kozí válka, DJKT Plzeň, 2022",
+      "Green Day's American Idiot, DJKT Plzeň, 2020",
+      "Billy Elliot, DJKT Plzeň, 2019"
+    ]
+  },
+  {
+    "nazev": "Lektor zpěvu a hry na klavír",
+    "foto": "photos/aktivity-lektor-zpevu-a-hry-na-klavir.webp",
+    "popis_fotky": "Pavel Režný hraje na klavír",
+    "prace": [
+      "Centrum umění a pohybu (Andílci Plzeň), Plzeň, 2018 – současnost"
+    ]
+  },
+  {
+    "nazev": "Moderace",
+    "foto": "photos/aktivity-moderace.webp",
+    "popis_fotky": "Pavel Režný moderuje s mikrofonem v ruce",
+    "prace": [
+      "Mezinárodní crossfitové závody Bohemian throwdown 2025 (cz/en), Plzeň",
+      "Mezinárodní crossfitové závody Bohemian throwdown 2024 (cz/en), Plzeň",
+      "Mezinárodní crossfitové závody Bohemian throwdown 2022 (cz/en), Plzeň"
+    ]
+  }
+]

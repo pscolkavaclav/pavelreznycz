@@ -1,158 +1,129 @@
 import json
 import re
+import tempfile
 import unittest
-from collections import Counter
+from datetime import datetime, timedelta
+from html import unescape
+from pathlib import Path
 
-from content_db import (PREFIX, ROOT, SOURCE, connect, document, initialize,
-                        render, set_hidden)
+from build import DATA, PRAHA, ROOT, WEB, archivuj, nacti, sestav, udalosti, zacatek
+
+TED = datetime(2027, 1, 10, 12, tzinfo=PRAHA)
 
 
-class SiteTest(unittest.TestCase):
-    def setUp(self):
-        self.db = connect(":memory:")
-        self.addCleanup(self.db.close)
-        initialize(self.db)
+def termin(datum, **zmeny):
+    return {'datum': datum, 'nazev': 'Rebecca', 'misto': 'Nová scéna DJKT', 'stav': 'Vstupenky',
+            'odkaz': 'https://example.com/', **zmeny}
 
-    def test_complete_document(self):
-        counts = Counter(row[0] for row in self.db.execute("SELECT section FROM items"))
-        self.assertEqual(counts, dict(role=36, aktivity=6, oceneni=9,
-                                      tisk=19, media=6, terminy=66))
-        payload = render(self.db).decode().split(PREFIX)[1]
-        encoded, _ = json.JSONDecoder().raw_decode(payload)
-        self.assertEqual(json.loads(encoded), json.loads(SOURCE))
 
-    def test_local_files(self):
-        paths = set(re.findall(r"_assets/[a-zA-Z0-9_./-]+", SOURCE))
-        self.assertGreater(len(paths), 180)
-        for path in paths:
-            self.assertGreater((ROOT / "public" / path).stat().st_size, 0)
+def sekce(html, nazev):
+    return html.split(f'<section id="{nazev}">')[1].split('</section>')[0]
 
-    def test_hide_and_restore(self):
-        original = document(self.db)
-        rows = list(self.db.execute("SELECT * FROM items"))
-        for row in rows:
-            set_hidden(self.db, row["id"], True)
-        initialize(self.db)
-        hidden = json.dumps(document(self.db))
-        for row in rows:
-            for element in json.loads(row["elements"]).values():
-                self.assertNotIn(element["_"], hidden)
-            set_hidden(self.db, row["id"], False)
-        self.assertEqual(document(self.db), original)
-        with self.assertRaises(ValueError):
-            set_hidden(self.db, 900, True)
 
-    def test_one_date(self):
-        first = self.db.execute("SELECT * FROM items WHERE section='terminy' ORDER BY id").fetchone()
-        set_hidden(self.db, first["id"], True)
-        expected = json.loads(SOURCE)
-        before = expected["page"]["A"]["A"][first["page"]]["E"]
-        after = document(self.db)["page"]["A"]["A"][first["page"]]["E"]
-        self.assertEqual([e["_"] for e in after], [e["_"] for e in before if e != before[1]])
-        self.assertEqual(sorted(e["A"] for e in after), sorted(e["A"] for e in before)[:-1])
+class DataTest(unittest.TestCase):
+    def test_terminy(self):
+        for soubor in [DATA / 'terminy.json', *(DATA / 'archiv').glob('*.json')]:
+            terminy = json.loads(soubor.read_text(encoding='utf-8'))
+            for t in terminy:
+                with self.subTest(soubor=soubor.name, termin=t):
+                    self.assertRegex(t['datum'], r'^\d{4}-\d\d-\d\dT\d\d:\d\d$')
+                    zacatek(t)
+                    self.assertTrue(t['nazev'] and t['stav'])
+                    self.assertIn(t.get('misto'), [None, *nacti('mista')])
+                    self.assertRegex(t.get('odkaz') or 'https://', r'^https?://')
+                    if soubor.parent.name == 'archiv':
+                        self.assertEqual(t['datum'][:4], soubor.stem)
 
-    def test_pages(self):
-        from build import build
-        html = build(self.db)
-        self.assertIn('<h1>Pavel', html)
-        self.assertIn('<details id="upcoming" name="dock"', html)
-        self.assertEqual(html.count('name="dock"'), 2)
-        self.assertIn("timeZone: 'Europe/Prague'", html)
-        self.assertIn('photos/tisk-novinky-portret.webp', html)
-        self.assertTrue((ROOT / '.nojekyll').is_file())
-        for path in re.findall(r'(?:src|href)="(?!https?:|mailto:|#)([^"]+)"', html):
-            self.assertTrue((ROOT / path.split('?')[0]).is_file(), path)
-        dates = re.findall(r'<time datetime="([^"]+)"', html)
-        self.assertEqual(len(dates), 66)
-        self.assertEqual(dates, sorted(dates))
-        set_hidden(self.db, 77, True)
-        self.assertEqual(build(self.db).count('<time '), 65)
+    def test_soubory_existuji(self):
+        zdroje = ''.join((ROOT / f).read_text(encoding='utf-8') for f in ('index.html', 'style.css'))
+        cesty = set(re.findall(r'(?:photos|public)/[\w./-]+', zdroje))
+        self.assertGreater(len(cesty), 70)
+        for cesta in cesty:
+            self.assertTrue((ROOT / cesta).is_file(), cesta)
+        # Na web se nahrávají celé složky, nemají v nich zůstávat nepoužité soubory.
+        for slozka in ('photos', 'public'):
+            for soubor in (ROOT / slozka).rglob('*'):
+                if soubor.is_file():
+                    self.assertIn(soubor.relative_to(ROOT).as_posix(), cesty)
 
-    def test_portfolio_sections(self):
-        from build import build
-        from html import unescape
-        html = build(self.db)
-        sections = dict(re.findall(r'<section id="(\w+)">(.*?)</section>', html, re.S))
-        for key, count in dict(vzdelani=5, role=36, aktivity=6, oceneni=9,
-                               tisk=23, media=6, program=66).items():
-            self.assertEqual(sections[key].count('<article>'), count, key)
-        self.assertIn('Domluvit spolupráci', sections['nabidka'])
-        self.assertIn('CrossFit', sections['bio'])
-        self.assertIn('<video controls', sections['media'])
-        self.assertEqual(sections['role'].count('<img '), 36)
-        self.assertEqual(sections['tisk'].split('<details>')[0].count('<article>'), 4)
-        self.assertEqual(sections['tisk'].count('<article><img '), 23)
-        originals = json.dumps(json.loads(SOURCE)['page']['A']['A'])
-        for url in set(re.findall(r'https?://[^" ]+', originals)):
-            self.assertIn(f'href="{url}"', unescape(html))
-        for anchor in re.findall(r'href="#([^"]+)"', html):
-            self.assertIn(f'id="{anchor}"', html)
-        set_hidden(self.db, 76, True)
-        self.assertNotIn('<video', build(self.db))
 
-    def test_updates(self):
-        from build import build
-        html = build(self.db)
-        march = html.split('<summary>Březen 2027</summary>')[1].split('</details>')[0]
-        self.assertEqual(len(set(re.findall(r'eventId=(\d+)', march))), 17)
-        self.assertEqual(march.count('Zadáno'), 3)
-        self.assertIn('Vyprodáno', march)
-        self.assertNotIn('Zeptat se', html)
-        self.assertIn('hudební režie CD', html)
-        self.assertIn('Jsme (nejen) muzikál!', html)
-        self.assertEqual(html.count('open.spotify.com/track/'), 4)
+class TerminyTest(unittest.TestCase):
+    def test_archivace(self):
+        with tempfile.TemporaryDirectory() as docasna:
+            slozka = Path(docasna)
+            stary, hranice, novy = (termin(d) for d in ('2026-12-31T19:00', '2027-01-03T12:00', '2027-04-01T19:00'))
+            starsi = termin('2027-01-02T19:00')
+            (slozka / 'terminy.json').write_text(json.dumps([novy, stary, hranice, starsi]), encoding='utf-8')
+            self.assertEqual(archivuj(TED, slozka), [hranice, novy])
+            self.assertEqual(archivuj(TED, slozka), [hranice, novy])
+            obsah = lambda f: json.loads((slozka / f).read_text(encoding='utf-8'))
+            self.assertEqual(obsah('terminy.json'), [hranice, novy])
+            self.assertEqual(obsah('archiv/2026.json'), [stary])
+            self.assertEqual(obsah('archiv/2027.json'), [starsi])
+            # Další archivace přidává a nic nepřepisuje.
+            archivuj(TED + timedelta(days=120), slozka)
+            self.assertEqual(obsah('archiv/2027.json'), [starsi, hranice, novy])
+            self.assertEqual(obsah('terminy.json'), [])
 
-    def test_external_links(self):
-        from build import build
-        for tag in re.findall(r'<a [^>]+>', build(self.db)):
-            if re.search(r'href="(?:https?:)?//', tag):
-                self.assertIn('target="_blank"', tag)
-                self.assertIn('rel="noopener"', tag)
-            else:
-                self.assertNotIn('target=', tag)
+    def test_zobrazeni(self):
+        html = sekce(sestav([termin('2027-01-09T19:00'), termin('2027-01-10T10:00'),
+                             termin('2027-04-05T19:00', stav='Vyprodáno', odkaz=None)], TED), 'program')
+        self.assertEqual(html.count('<span class="past">Proběhlo</span>'), 1)
+        self.assertEqual(html.count('class="ticket"'), 1)
+        self.assertIn('<details open><summary>Duben 2027</summary>', html)
+        self.assertIn('<span>Vyprodáno</span>', html)
+        self.assertIn('Momentálně nejsou', sestav([], TED))
 
-    def test_mobile_navigation(self):
-        from build import build
-        html = build(self.db)
-        menu = html.split('<nav id="menu"')[1].split('</nav>')[0]
-        anchors = re.findall(r'href="#([^"]+)"', menu)
-        self.assertEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
-        self.assertIn('popovertarget="menu"', html)
-        header = html.split('<header>')[1].split('</header>')[0]
-        self.assertIn('<h1>Pavel Režný</h1>', header)
-        self.assertIn('Herec / Zpěvák / Dirigent', header)
-        self.assertEqual(len(set(re.findall(r'data-title="([^"]+)"', header))), 11)
-        self.assertIn('class="shows"', header)
-        self.assertIn('href="#media">Videa</a>', menu)
-        self.assertNotIn('<output>', header)
-        self.assertIn('class="dots"', header)
-        self.assertNotRegex(html, '[↗↓↑]')
-        self.assertNotIn('<p>Pavel Režný</p>', html)
-        quick = html.split('<div class="quick">')[1].split('</div>')[0]
-        self.assertEqual(re.findall(r'href="#(\w+)"', quick),
-                         ['bio', 'oceneni', 'program', 'kontakt'])
-        self.assertIn('photos/dracula-dekovacka.jpg', header)
-        self.assertLess(html.index('class="shows"'), html.index('id="program"'))
-        self.assertIn('src="stage.js?v=5"', html)
-        social = html.split('<div class="social">')[1].split("</div>")[0]
-        self.assertEqual(re.findall(r'aria-label="([^"]+)"', social), ["Instagram", "Facebook", "E-mail"])
+    def test_vsechny_mesice(self):
+        html = sestav([termin(f'2028-{m:02}-01T19:00') for m in range(1, 13)], TED)
+        self.assertEqual(sekce(html, 'program').count('<summary>'), 12)
 
-    def test_seo(self):
-        from build import build
-        html = build(self.db)
-        url = 'https://pavelrezny.cz/'
-        self.assertNotIn('github.io', html)
-        self.assertNotIn('noindex', html)
-        self.assertIn(f'<link rel="canonical" href="{url}">', html)
-        self.assertIn(f'<meta property="og:url" content="{url}">', html)
-        image = re.search(r'og:image" content="([^"]+)"', html)[1]
-        self.assertTrue(image.startswith(url))
-        self.assertTrue((ROOT / image.removeprefix(url)).is_file())
-        data = json.loads(re.search(r'ld\+json">(.*?)</script>', html, re.S)[1])
-        self.assertEqual([x['@type'] for x in data['@graph']], ['WebSite', 'ProfilePage', 'Person'])
-        for key in ('role', 'aktivity'):
-            section = html.split(f'<section id="{key}">')[1].split('</section>')[0]
-            self.assertNotIn('alt=""', section)
-        self.assertIn(url + 'sitemap.xml', (ROOT / 'robots.txt').read_text())
-        for page in ('page.html', 'redesign/index.html', 'experiment/index.html', 'experiment/data/index.html'):
-            self.assertIn('content="noindex"', (ROOT / page).read_text(), page)
+    def test_udalosti(self):
+        skript = udalosti([termin('2027-07-05T19:00'), termin('2027-01-20T19:00', stav='Zadáno'),
+                           termin('2027-01-21T19:00', misto=None), termin('2027-01-01T19:00')], nacti('mista'), TED)
+        [udalost] = json.loads(re.search(r'>(.*)</script>', skript)[1])['@graph']
+        self.assertEqual(udalost['startDate'], '2027-07-05T19:00:00+02:00')
+        self.assertEqual(udalost['location']['address']['addressLocality'], 'Plzeň')
+        self.assertEqual(udalosti([], {}, TED), '')
+
+
+class StrankaTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.html = sestav(nacti('terminy'), TED)
+
+    def test_sekce(self):
+        for nazev, pocet in {'oceneni': 'oceneni', 'vzdelani': 'vzdelani', 'role': 'role',
+                             'aktivity': 'aktivity', 'tisk': 'tisk', 'media': 'videa'}.items():
+            self.assertEqual(sekce(self.html, nazev).count('<article>'), len(nacti(pocet)), nazev)
+        self.assertNotIn('$', self.html)
+
+    def test_odkazy(self):
+        for tag in re.findall(r'<a [^>]+>', self.html):
+            venku = re.search(r'href="https?:', tag)
+            self.assertEqual(bool(venku), 'target="_blank" rel="noopener"' in tag, tag)
+        for kotva in re.findall(r'href="#([^"]+)"', self.html):
+            self.assertIn(f'id="{kotva}"', self.html)
+        menu = self.html.split('<nav id="menu"')[1].split('</nav>')[0]
+        self.assertEqual(re.findall(r'href="#([^"]+)"', menu),
+                         re.findall(r'<(?:body|section|footer) id="([^"]+)"', self.html))
+
+    def test_vyhledavace(self):
+        self.assertNotIn('github.io', self.html)
+        self.assertNotIn('noindex', self.html)
+        self.assertIn(f'<link rel="canonical" href="{WEB}">', self.html)
+        self.assertIn(f'<meta property="og:url" content="{WEB}">', self.html)
+        obrazek = re.search(r'og:image" content="([^"]+)"', self.html)[1]
+        self.assertTrue((ROOT / obrazek.removeprefix(WEB)).is_file())
+        osoba = json.loads(re.search(r'ld\+json">(.*?)</script>', self.html, re.S)[1])['@graph'][2]
+        self.assertEqual(osoba['name'], 'Pavel Režný')
+        for nazev in ('role', 'aktivity'):
+            self.assertNotIn('alt=""', sekce(self.html, nazev))
+        self.assertIn(f'{WEB}sitemap.xml', (ROOT / 'robots.txt').read_text())
+
+    def test_bez_canvy(self):
+        self.assertNotRegex(unescape(self.html).lower(), r'canva|_assets')
+
+
+if __name__ == '__main__':
+    unittest.main()
