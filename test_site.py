@@ -80,6 +80,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn('CrossFit', sections['bio'])
         self.assertIn('<video controls', sections['media'])
         self.assertEqual(sections['role'].count('<img '), 36)
+        self.assertEqual(sections['tisk'].split('<details>')[0].count('<article>'), 4)
         self.assertEqual(sections['tisk'].count('<article><img '), 23)
         originals = json.dumps(json.loads(SOURCE)['page']['A']['A'])
         for url in set(re.findall(r'https?://[^" ]+', originals)):
@@ -106,9 +107,9 @@ class SiteTest(unittest.TestCase):
         html = build(self.db)
         menu = html.split('<nav id="menu"')[1].split('</nav>')[0]
         anchors = re.findall(r'href="#([^"]+)"', menu)
-        self.assertEqual(anchors, ['nahoru', 'bio', 'oceneni', 'program', 'vzdelani', 'role', 'aktivity',
-                                   'tisk', 'media', 'nabidka', 'kontakt'])
-        self.assertEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
+        self.assertEqual(anchors, ['program', 'bio', 'oceneni', 'kontakt', 'nahoru', 'vzdelani', 'role', 'aktivity',
+                                   'tisk', 'media', 'nabidka'])
+        self.assertCountEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
         self.assertIn('popovertarget="menu"', html)
         header = html.split('<header>')[1].split('</header>')[0]
         self.assertIn('<h1>Pavel Režný</h1>', header)

@@ -150,7 +150,7 @@ def build(db):
         roles=gallery(roles, 6, 'Další role'),
         activities=gallery(sections['aktivity'], 6, ''),
         awards=''.join(sections['oceneni']),
-        press=gallery(recent + sections['tisk'], 3, 'Další články'),
+        press=gallery(recent + sections['tisk'], 4, 'Další články'),
         media='\n'.join(sections['media']),
         offer=paragraphs([offer[-1], offer[0].lstrip('“').replace('emailem', 'e-mailem'),
                           offer[1].rstrip('„')])
