@@ -180,7 +180,7 @@ main section h2,footer h2,.bill-head h2{font:400 clamp(26px,3vw,48px)/1.2 var(--
 #oceneni article:first-of-type strong{max-width:28em}
 #oceneni article:not(:first-of-type){text-align:left}
 @media(max-width:740px){
- .stage{height:clamp(350px,50svh,560px)}
+ .stage{height:clamp(395px,56svh,610px)}
  .stage img{object-position:65% 40%}
  .stage figure:nth-child(2) img{object-position:center}
  .stage figure:nth-child(3) img{object-position:44% center}
@@ -222,4 +222,23 @@ main section h2,footer h2,.bill-head h2{font:400 clamp(26px,3vw,48px)/1.2 var(--
  .controls{bottom:18px;flex-direction:column;gap:3px}
  .production{margin:0;text-align:center}
  .dots button{width:min(24px,7.8vw)}
+}
+
+.intro h1::after{
+ content:"";
+ display:block;
+ width:clamp(170px,min(19vw,33svh),300px);
+ aspect-ratio:3;
+ margin:6px auto 0;
+ background:#fff5da;
+ mask:url("photos/podpis-pavel-rezny.png") center/contain no-repeat;
+}
+@media(max-width:740px){
+ .intro h1::after{width:clamp(135px,41vw,186px);margin-top:3px}
+}
+@media(min-width:560px) and (max-width:740px) and (orientation:landscape){
+ .intro{left:3%;right:auto}
+ .intro h1{font-size:9vw}
+ .slides img{object-position:48% 40%}
+ .stage:after{background:linear-gradient(90deg,#030812df,transparent 70%),linear-gradient(transparent 55%,#060c13)}
 }
