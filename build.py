@@ -137,9 +137,9 @@ def build(db):
     offer = page_text(24)
     roles = [html for _, html in sorted(sections['role'], key=lambda x: -x[0])]
     recent = [
-        f'<article><img src="{image}" loading="lazy" decoding="async" alt="">'
-        f'<small>{source}</small><h3>{link(url, title)}</h3><p>{description}</p></article>'
-        for image, source, title, description, url in PRESS
+        f'<article><img src="{image}" loading="lazy" decoding="async" alt="{escape(alt)}">'
+        f'<small>{source} · Foto: {credit}</small><h3>{link(url, title)}</h3><p>{description}</p></article>'
+        for image, alt, credit, source, title, description, url in PRESS
     ]
     template = Template((ROOT / 'page.html').read_text())
     return template.substitute(
