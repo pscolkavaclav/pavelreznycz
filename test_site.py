@@ -113,4 +113,5 @@ class SiteTest(unittest.TestCase):
         header = html.split('<header>')[1].split('</header>')[0]
         self.assertIn('<h1>Pavel Režný</h1>', header)
         self.assertIn('Herec/Zpěvák/Dirigent', header)
-        self.assertEqual(header.count('aria-label='), 3)
+        social = html.split('<div class="social">')[1].split("</div>")[0]
+        self.assertEqual(re.findall(r'aria-label="([^"]+)"', social), ["Instagram", "Facebook", "E-mail"])

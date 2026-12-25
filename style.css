@@ -74,8 +74,9 @@ header{position:relative;overflow:hidden;aspect-ratio:1366/768;background:#222;c
 h1{margin:0;font:600 6.26vw/1.18 var(--font);letter-spacing:-.05em}
 .tag{text-transform:uppercase;letter-spacing:.03em;font:400 2.6vw/1.18 var(--font)}
 .portfolio{position:absolute;top:86.7%;left:2.3%;font-size:1.56vw;line-height:1.2}
-.social{position:absolute;top:58.2%;right:1.6%;display:grid;gap:2.85vw}
-.social a{display:block;width:4.05vw;filter:drop-shadow(0 2px 3px #0006);border-radius:50%}
+.social{position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:3}
+.social a{display:block;width:44px;border-radius:50%;box-shadow:0 6px 24px #0005}
+.social a:focus-visible{outline:2px solid white;outline-offset:2px}
 .social svg{display:block;width:100%}
 .social a:hover{transform:scale(1.05)}
 @media(max-width:850px) and (orientation:portrait), (max-width:600px){
@@ -85,8 +86,6 @@ h1{margin:0;font:600 6.26vw/1.18 var(--font);letter-spacing:-.05em}
  h1{font-size:17.1vw;line-height:1}
  .tag{font-size:7.08vw;margin-top:1.35vw}
  .portfolio{top:54.4%;left:10.2%;font-size:4.25vw}
- .social{top:61.3%;right:50%;transform:translateX(50%);gap:4.05vw}
- .social a{width:11.1vw}
 }
 @media(min-width:1200px){
  .bar button{display:none}
@@ -122,4 +121,14 @@ h1{margin:0;font:600 6.26vw/1.18 var(--font);letter-spacing:-.05em}
 .dates a,.dates span{grid-area:1/2/3/3;text-align:right;font-size:15px;padding:10px 0}
 .all-dates{text-align:center;padding-bottom:4px}
 footer{padding-bottom:100px}
-@media(max-width:360px){.dock summary{padding:10px 12px;gap:5px;font-size:15px}}
+@media(max-width:490px){
+ .social{gap:4px;left:8px}
+ .social a{width:40px}
+ .dock{gap:4px;right:8px}
+ .dock summary{padding:9px 10px;gap:3px;font-size:15px}
+ .dock summary:after{margin:0}
+ .dock summary svg,.dock summary i{display:none}
+}
+@media(max-width:340px){
+ .dock summary{padding-inline:7px;font-size:14px}
+}
