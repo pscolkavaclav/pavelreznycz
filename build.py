@@ -15,7 +15,8 @@ from content_db import ROOT, SOURCE, connect, initialize, texts
 def link(url, label):
     if not url:
         return f'<span>{label}</span>'
-    return f'<a href="{escape(url)}">{label}</a>'
+    attrs = ' target="_blank" rel="noopener"' if url.startswith(('https://', 'http://', '//')) else ''
+    return f'<a href="{escape(url)}"{attrs}>{label}</a>'
 
 
 def group(title, body):

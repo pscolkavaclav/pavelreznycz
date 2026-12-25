@@ -102,14 +102,21 @@ class SiteTest(unittest.TestCase):
         self.assertIn('Jsme (nejen) muzikál!', html)
         self.assertEqual(html.count('open.spotify.com/track/'), 4)
 
+    def test_external_links(self):
+        from build import build
+        for tag in re.findall(r'<a [^>]+>', build(self.db)):
+            if re.search(r'href="(?:https?:)?//', tag):
+                self.assertIn('target="_blank"', tag)
+                self.assertIn('rel="noopener"', tag)
+            else:
+                self.assertNotIn('target=', tag)
+
     def test_mobile_navigation(self):
         from build import build
         html = build(self.db)
         menu = html.split('<nav id="menu"')[1].split('</nav>')[0]
         anchors = re.findall(r'href="#([^"]+)"', menu)
-        self.assertEqual(anchors, ['program', 'bio', 'oceneni', 'kontakt', 'nahoru', 'vzdelani', 'role', 'aktivity',
-                                   'tisk', 'media', 'nabidka'])
-        self.assertCountEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
+        self.assertEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
         self.assertIn('popovertarget="menu"', html)
         header = html.split('<header>')[1].split('</header>')[0]
         self.assertIn('<h1>Pavel Režný</h1>', header)
@@ -123,9 +130,9 @@ class SiteTest(unittest.TestCase):
         self.assertNotIn('<p>Pavel Režný</p>', html)
         quick = html.split('<div class="quick">')[1].split('</div>')[0]
         self.assertEqual(re.findall(r'href="#(\w+)"', quick),
-                         ['program', 'bio', 'oceneni', 'kontakt'])
+                         ['bio', 'oceneni', 'program', 'kontakt'])
         self.assertIn('photos/dracula-dekovacka.jpg', header)
         self.assertLess(html.index('class="shows"'), html.index('id="program"'))
-        self.assertIn('src="stage.js?v=4"', html)
+        self.assertIn('src="stage.js?v=5"', html)
         social = html.split('<div class="social">')[1].split("</div>")[0]
         self.assertEqual(re.findall(r'aria-label="([^"]+)"', social), ["Instagram", "Facebook", "E-mail"])

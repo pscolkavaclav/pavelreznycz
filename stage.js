@@ -1,4 +1,41 @@
 (() => {
+  const bar = document.querySelector('.bar');
+  const menu = [...bar.querySelectorAll('#menu a')];
+  const sections = menu.map(link => document.querySelector(link.hash));
+  // Keep the mobile shortcuts and show the current section even when it has no shortcut.
+  const quick = bar.querySelector('.quick');
+  const shortcuts = new Set([...quick.children].map(link => link.hash));
+  quick.replaceChildren(...menu.map(link => {
+    const copy = link.cloneNode(true);
+    if (link.hash === '#aktivity') copy.textContent = 'Aktivity';
+    if (link.hash === '#role') copy.textContent = 'Role';
+    if (!shortcuts.has(link.hash)) copy.classList.add('extra');
+    return copy;
+  }));
+  const links = bar.querySelectorAll('a[href^="#"]');
+  let current;
+
+  function updateNavigation() {
+    // The short contact section may never reach the top of a tall screen.
+    const bottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const marker = bar.offsetHeight + 1;
+    const active = bottom ? sections.at(-1) :
+      sections.findLast(section => section.getBoundingClientRect().top <= marker) || sections[0];
+    if (active === current) return;
+    current = active;
+    for (const link of links) {
+      if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  window.addEventListener('scroll', updateNavigation, {passive: true});
+  window.addEventListener('resize', updateNavigation);
+  new ResizeObserver(updateNavigation).observe(document.body);
+  updateNavigation();
+})();
+
+(() => {
   const stage = document.querySelector('.stage');
   const track = stage.querySelector('.slides');
   const caption = stage.querySelector('.production');
