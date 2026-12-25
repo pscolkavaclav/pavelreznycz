@@ -14,6 +14,8 @@ with sync_playwright() as pw:
   p.set_viewport_size(dict(width=w,height=850))
   p.goto(f'http://127.0.0.1:{server.server_port}/')
   p.evaluate('document.fonts.ready')
+  assert p.evaluate("Array.from(document.querySelectorAll('.shows h3 a')).every(a=>document.getElementById(a.hash.slice(1)))")
+  print(p.locator(".shows h3").all_text_contents())
   if w in (1366,390):p.screenshot(path=f'{w}.png')
   p.click(".cast button:last-child")
   assert p.locator("#portrait").get_attribute("alt").startswith("Smrt")

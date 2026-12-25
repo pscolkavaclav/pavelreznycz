@@ -44,6 +44,7 @@ stage.addEventListener('pointermove', ({clientX, clientY, pointerType}) => {
 
 const cast = document.querySelector('.cast');
 const portrait = document.querySelector('#portrait');
+const cover = portrait.src;
 const roles = [
   ['portret', 'Pavel Režný'],
   ['solo/smrt', 'Smrt · Elisabeth'],
@@ -56,7 +57,8 @@ cast.querySelectorAll('button').forEach((button, index) => {
   button.onclick = () => {
     position = (position + (index ? 1 : -1) + roles.length) % roles.length;
     const [image, name] = roles[position];
-    portrait.src = 'data/redesign/img/' + image + '.webp';
+    portrait.classList.toggle('character', position !== 0);
+    portrait.src = position === 0 ? cover : 'data/redesign/img/' + image + '.webp';
     portrait.alt = name;
     cast.querySelector('span').textContent = '0' + (position + 1) + ' / 04　' + name;
     if (!reduced.matches) portrait.animate([
@@ -119,19 +121,40 @@ if (!reduced.matches && 'IntersectionObserver' in window) {
   document.querySelectorAll('h2,.grid article,#media article').forEach(item => observer.observe(item));
 }
 
-const available = rows.find(row => row.querySelector('time').dateTime >= now && row.querySelector('a'));
-if (available) {
-  const spotlight = document.createElement('div');
-  spotlight.className = 'upcoming';
+const featured = document.querySelector('#aktualne');
+const chosen = new Set();
+const images = [...document.querySelectorAll('#role article')].map(item => ({
+  title: item.querySelector('h3').textContent.split(' – ')[1],
+  src: item.querySelector('img').src
+}));
+const fallback = [...document.querySelectorAll('#nabidka img,#bio img,#aktivity img')];
+for (const row of rows) {
+  const date = row.querySelector('time').dateTime;
+  const title = row.querySelector('strong').textContent;
+  const tickets = row.querySelector('a');
+  if (date < now || !tickets || chosen.has(title)) continue;
+  const card = document.createElement('article');
+  const photo = new Image();
+  photo.alt = '';
+  photo.src = images.find(item => item.title && title.startsWith(item.title))?.src
+    || (title === 'Dracula' ? document.querySelector('#aktivity img') : fallback[chosen.size]).src;
   const info = document.createElement('div');
-  const label = document.createElement('small');
-  label.textContent = 'Nejbližší termín s odkazem na vstupenky';
-  const date = document.createElement('span');
-  date.textContent = new Intl.DateTimeFormat('cs-CZ', {
-    dateStyle: 'full', timeStyle: 'short', timeZone:'UTC'
-  }).format(new Date(available.querySelector('time').dateTime + 'Z'));
-  info.append(label, available.querySelector('strong').cloneNode(true), date);
-  spotlight.append(info, available.querySelector('a').cloneNode(true));
-  document.querySelector('#program h2').after(spotlight);
-  if (location.hash.startsWith('#termin-')) showDate();
+  const stamp = document.createElement('small');
+  stamp.textContent = new Intl.DateTimeFormat('cs-CZ', {
+    day:'numeric', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone:'UTC'
+  }).format(new Date(date + 'Z'));
+  const name = document.createElement('h3');
+  const eventLink = document.createElement('a');
+  eventLink.href = '#' + row.id;
+  eventLink.textContent = title;
+  name.append(eventLink);
+  info.append(stamp, name, tickets.cloneNode(true));
+  card.append(photo, info);
+  featured.querySelector('.shows').append(card);
+  chosen.add(title);
+  if (chosen.size === 3) break;
 }
+featured.hidden = !chosen.size;
+document.querySelector('nav a[href="#aktualne"]').hidden = !chosen.size;
+if (location.hash === '#aktualne') featured.scrollIntoView();
+showDate();
