@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pavel Režný | Herec, zpěvák a dirigent</title>
+<meta name="description" content="Pavel Režný, muzikálový herec Divadla J. K. Tyla v Plzni a držitel Ceny Thálie. Role, termíny představení, vstupenky, rozhovory a kontakt.">
+<meta name="theme-color" content="#0a0c11">
+<meta property="og:title" content="Pavel Režný">
+<meta property="og:description" content="Herec, zpěvák a dirigent. Držitel Ceny Thálie.">
+<meta property="og:type" content="profile">
+<meta property="og:image" content="https://pscolkavaclav.github.io/pavlik-test/redesign/img/nahled.jpg">
+<link rel="icon" href="img/ikona.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anybody-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/portret.webp" as="image">
+<link rel="modulepreload" href="js/jeviste.js">
+<link rel="modulepreload" href="js/harmonika.js">
+<link rel="modulepreload" href="vendor/three.js">
+<link rel="stylesheet" href="css/styl.css">
+<script type="application/ld+json">$ld</script>
+<script type="module" src="js/web.js"></script>
+</head>
+<body id="nahoru">
+<a class="preskocit" href="#bio">Přejít na obsah</a>
+<canvas id="jeviste" aria-hidden="true"></canvas>
+
+<nav class="lista" aria-label="Rychlá navigace">
+<a class="domu" href="#nahoru">Pavel Režný</a>
+<a href="#program">Termíny</a>
+<button type="button" popovertarget="menu">Menu</button>
+</nav>
+<div id="menu" popover aria-label="Hlavní navigace">
+<button type="button" popovertarget="menu" popovertargetaction="hide">Zavřít</button>
+<nav>
+<a href="#bio">Bio</a>
+<a href="#vzdelani">Vzdělání</a>
+<a href="#role">Role</a>
+<a href="#aktivity">Další aktivity</a>
+<a href="#oceneni">Ocenění</a>
+<a href="#tisk">Tisk</a>
+<a href="#media">Média</a>
+<a href="#program">Termíny</a>
+<a href="#nabidka">Nabídka</a>
+<a href="#kontakt">Kontakt</a>
+</nav>
+</div>
+
+<header id="uvod">
+<h1 aria-label="Pavel Režný"><span class="slovo">PAVEL</span> <span class="slovo">REŽNÝ</span></h1>
+<img class="nahradni" src="img/portret.webp" width="1554" height="1500" alt="" fetchpriority="high">
+<div class="profese" role="group" aria-label="Co má světlo kreslit">
+<button type="button" aria-pressed="false" data-rezim="herec">Herec</button>
+<button type="button" aria-pressed="false" data-rezim="zpevak">Zpěvák</button>
+<button type="button" aria-pressed="true" data-rezim="dirigent">Dirigent</button>
+</div>
+<div class="nejblizsi"><span>Nejbližší představení</span>$nejblizsi</div>
+</header>
+
+<main>
+<section id="bio">
+<figure class="svitilna">$foto_bio</figure>
+<div class="text">
+<h2>Bio</h2>
+<blockquote>„$citat“</blockquote>
+<p>$bio</p>
+$pribeh
+</div>
+</section>
+
+<section id="vzdelani">
+<h2>Vzdělání</h2>
+<div class="uvodnik">$vzdelani_text</div>
+$vzdelani
+</section>
+
+<section id="role">
+<div class="tocna">
+<div class="okno">
+<h2>Výběr z rolí</h2>
+<a class="na-soupis" href="#soupis">Všechny role v seznamu</a>
+<button type="button" class="figurina" aria-label="Zobrazit celou fotografii"></button>
+<div class="popiska" aria-hidden="true">
+<p class="postava"></p>
+<p class="titul"></p>
+<p class="scena"></p>
+</div>
+<div class="lista-roli">
+<button type="button" data-krok="-1" aria-label="Předchozí role"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M46 12H3M13 2 3 12l10 10"/></svg></button>
+<button type="button" data-krok="1" aria-label="Další role"><svg viewBox="0 0 48 24" aria-hidden="true"><path d="M2 12h43M35 2l10 10-10 10"/></svg></button>
+<button type="button" class="ztlumit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5v5h4l5 4v-13l-5 4z"/><path class="vlny" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="skrt" d="m16 9.5 5 5m0-5-5 5"/></svg><span>Zvuk zapnutý</span></button>
+</div>
+<div class="klaviatura" role="slider" tabindex="0" aria-label="Výběr role na klaviatuře" aria-valuemin="1" aria-valuemax="$pocet_roli" aria-valuenow="1"></div>
+</div>
+</div>
+<div class="soupis" id="soupis">
+<p class="uvodnik">Všech $pocet_roli rolí podle roku. Klepnutím se otevře fotografie z představení.</p>
+$role
+</div>
+</section>
+
+<section id="aktivity">
+<h2>Další umělecké aktivity</h2>
+<div class="portaly">
+$aktivity
+</div>
+</section>
+
+<section id="oceneni">
+<header>
+<h2>Ocenění</h2>
+<div class="figura">$thalie</div>
+</header>
+<div class="role-cen">
+$oceneni
+</div>
+</section>
+
+<section id="tisk">
+<h2>Tisk</h2>
+$tisk
+</section>
+
+<section id="media">
+<h2>Média</h2>
+<div class="promitani">
+<div class="vyber" role="group" aria-label="Výběr záznamu"></div>
+<div class="zaznamy">
+$media
+</div>
+</div>
+</section>
+
+<section id="program">
+<div class="hlava">
+<h2>Termíny</h2>
+<div class="filtr">
+<label for="kus">Představení</label>
+<select id="kus"><option value="">Všechna představení</option></select>
+<button type="button" id="minule" aria-pressed="false" hidden></button>
+</div>
+</div>
+<div class="kalendar">
+$terminy
+<p class="prazdno" hidden>Pro tento výběr není vypsaný žádný další termín.</p>
+</div>
+<img class="prulet" alt="" hidden>
+</section>
+
+<section id="nabidka">
+<figure class="svitilna">$foto_nabidka</figure>
+<div class="text">
+<h2>Nabídka</h2>
+$nabidka
+<a class="tlacitko velke" href="mailto:$mail">Domluvit spolupráci</a>
+</div>
+</section>
+</main>
+
+<footer id="kontakt">
+<div class="dekovacka"><h2>Kontakt</h2><button type="button" class="tlacitko hodit">Hodit karafiát na jeviště</button></div>
+<div class="spojeni">
+<figure class="svitilna">$foto_kontakt</figure>
+<div>
+<p class="jmeno">Pavel Režný</p>
+<a class="mail" href="mailto:$mail">$mail</a>
+<p class="site"><a href="https://www.instagram.com/pavel_rezny/" target="_blank" rel="noopener">Instagram</a> <a href="https://www.facebook.com/pavel.rezny.5/?locale=cs_CZ" target="_blank" rel="noopener">Facebook</a></p>
+<p class="autori">Foto: Martina Root, Irena Štěrbová, web DJKT, soukromý archiv</p>
+<a class="zpet" href="#nahoru">Zpět nahoru</a>
+</div>
+</div>
+</footer>
+
+<dialog id="fotka" aria-label="Fotografie z představení">
+<form method="dialog"><button aria-label="Zavřít">Zavřít</button></form>
+<img alt="">
+<p><b></b> <span></span></p>
+</dialog>
+<script type="application/json" id="solisti">$solisti</script>
+</body>
+</html>

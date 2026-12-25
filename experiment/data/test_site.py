@@ -1,0 +1,100 @@
+import json
+import re
+import unittest
+from collections import Counter
+
+from content_db import (PREFIX, ROOT, SOURCE, connect, document, initialize,
+                        render, set_hidden)
+
+
+class SiteTest(unittest.TestCase):
+    def setUp(self):
+        self.db = connect(":memory:")
+        self.addCleanup(self.db.close)
+        initialize(self.db)
+
+    def test_complete_document(self):
+        counts = Counter(row[0] for row in self.db.execute("SELECT section FROM items"))
+        self.assertEqual(counts, dict(role=36, aktivity=6, oceneni=9,
+                                      tisk=19, media=6, terminy=66))
+        payload = render(self.db).decode().split(PREFIX)[1]
+        encoded, _ = json.JSONDecoder().raw_decode(payload)
+        self.assertEqual(json.loads(encoded), json.loads(SOURCE))
+
+    def test_local_files(self):
+        paths = set(re.findall(r"_assets/[a-zA-Z0-9_./-]+", SOURCE))
+        self.assertGreater(len(paths), 180)
+        for path in paths:
+            self.assertGreater((ROOT / "public" / path).stat().st_size, 0)
+
+    def test_hide_and_restore(self):
+        original = document(self.db)
+        rows = list(self.db.execute("SELECT * FROM items"))
+        for row in rows:
+            set_hidden(self.db, row["id"], True)
+        initialize(self.db)
+        hidden = json.dumps(document(self.db))
+        for row in rows:
+            for element in json.loads(row["elements"]).values():
+                self.assertNotIn(element["_"], hidden)
+            set_hidden(self.db, row["id"], False)
+        self.assertEqual(document(self.db), original)
+        with self.assertRaises(ValueError):
+            set_hidden(self.db, 900, True)
+
+    def test_one_date(self):
+        first = self.db.execute("SELECT * FROM items WHERE section='terminy' ORDER BY id").fetchone()
+        set_hidden(self.db, first["id"], True)
+        expected = json.loads(SOURCE)
+        before = expected["page"]["A"]["A"][first["page"]]["E"]
+        after = document(self.db)["page"]["A"]["A"][first["page"]]["E"]
+        self.assertEqual([e["_"] for e in after], [e["_"] for e in before if e != before[1]])
+        self.assertEqual(sorted(e["A"] for e in after), sorted(e["A"] for e in before)[:-1])
+
+    def test_pages(self):
+        from build import build
+        html = build(self.db)
+        self.assertIn('<h1>Pavel', html)
+        self.assertNotIn('<script', html)
+        self.assertTrue((ROOT / '.nojekyll').is_file())
+        for path in re.findall(r'(?:src|href)="(?!https?:|mailto:|#)([^"]+)"', html):
+            self.assertTrue((ROOT / path).is_file(), path)
+        dates = re.findall(r'<time datetime="([^"]+)"', html)
+        self.assertEqual(len(dates), 66)
+        self.assertEqual(dates, sorted(dates))
+        set_hidden(self.db, 77, True)
+        self.assertEqual(build(self.db).count('<time '), 65)
+
+    def test_portfolio_sections(self):
+        from build import build
+        from html import unescape
+        html = build(self.db)
+        sections = dict(re.findall(r'<section id="(\w+)">(.*?)</section>', html, re.S))
+        for key, count in dict(vzdelani=5, role=36, aktivity=6, oceneni=9,
+                               tisk=19, media=6, program=66).items():
+            self.assertEqual(sections[key].count('<article>'), count, key)
+        self.assertIn('Domluvit spolupráci', sections['nabidka'])
+        self.assertIn('CrossFit', sections['bio'])
+        self.assertIn('<video controls', sections['media'])
+        self.assertEqual(sections['role'].count('<img '), 36)
+        originals = json.dumps(json.loads(SOURCE)['page']['A']['A'])
+        for url in set(re.findall(r'https?://[^" ]+', originals)):
+            self.assertIn(f'href="{url}"', unescape(html))
+        for anchor in re.findall(r'href="#([^"]+)"', html):
+            self.assertIn(f'id="{anchor}"', html)
+        set_hidden(self.db, 76, True)
+        self.assertNotIn('<video', build(self.db))
+
+    def test_mobile_navigation(self):
+        from build import build
+        html = build(self.db)
+        menu = html.split('<nav id="menu"')[1].split('</nav>')[0]
+        anchors = re.findall(r'href="#([^"]+)"', menu)
+        self.assertEqual(anchors, ['nahoru', 'bio', 'vzdelani', 'role', 'aktivity',
+                                   'oceneni', 'tisk', 'media', 'program', 'nabidka', 'kontakt'])
+        self.assertEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
+        self.assertIn('popovertarget="menu"', html)
+        header = html.split('<header>')[1].split('</header>')[0]
+        self.assertIn('<h1>Pavel Režný</h1>', header)
+        self.assertIn('Herec/Zpěvák/Dirigent', header)
+        self.assertEqual(header.count('aria-label='), 3)

@@ -1,0 +1,119 @@
+@font-face{font-family:Stage;src:url(data/redesign/fonts/schibsted.woff2);font-weight:400 900;font-display:swap}
+@font-face{font-family:Stage;src:url(data/redesign/fonts/schibsted-ext.woff2);font-weight:400 900;font-display:swap;unicode-range:U+0100-017F}
+*{box-sizing:border-box}
+:root{--ink:#15131a;--paper:#faf9f5;--lilac:#d8cffb;--pad:6vw}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.6 Stage,Arial,sans-serif;overflow-wrap:anywhere}
+a,button{color:inherit;text-decoration:none;font-weight:650}
+button,summary{cursor:pointer}
+button{background:none;border:none;font:inherit}
+a:hover,summary:hover{text-decoration:underline;text-underline-offset:5px}
+:focus-visible{outline:3px solid #ee5829;outline-offset:4px}
+.skip{position:absolute;top:-100px;background:white;z-index:5}
+.skip:focus{top:0}
+header,footer,#nabidka{background:var(--lilac)}
+.bar,nav,.hero,.intro p,.actions,.button,#play,.social,summary{display:flex;align-items:center}
+.bar{margin:0 var(--pad);height:clamp(74px,7vw,114px);justify-content:space-between;border-bottom:1px solid #15131a55;position:relative;z-index:2}
+.logo{font-size:38px;letter-spacing:-.075em;font-weight:900;line-height:1}
+sup{font-size:.54em;vertical-align:top;margin-left:.16em}
+nav{gap:3vw;font-size:clamp(14px,1.1vw,20px)}
+.contact,.button{border:1.5px solid;border-radius:4em;padding:.6em 1.4em}
+.contact:hover,.button,i{background:var(--ink);color:white;text-decoration:none}
+#menu{display:none}
+.hero{height:clamp(590px,51vw,90vh);min-height:47vw;position:relative;overflow:hidden;padding:0 var(--pad)}
+.poster{position:absolute;bottom:0;right:-1%;width:55%;height:96%}
+.poster svg{width:120%;position:absolute;left:-10%;top:-9%;fill:#ac95fa;transform:rotate(12deg)}
+.poster img{position:absolute;inset:auto 0 0;width:100%;height:98%;object-fit:contain;object-position:center bottom}
+.intro{position:relative;margin-bottom:3vw}
+.intro p{font-size:clamp(13px,1.13vw,24px);text-transform:uppercase;letter-spacing:.13em;gap:1em;font-weight:700;margin:0 0 2vw}
+b{font-size:1.25em}
+h1,h2,h3{margin:0;line-height:1;letter-spacing:-.065em}
+h1{font-size:12.45vw;line-height:.94;font-weight:850;margin-left:-.061em;letter-spacing:-.047em}
+.actions{gap:2.2vw;margin-top:3.9vw;font-size:clamp(15px,1.2vw,24px)}
+.button{width:fit-content;gap:2em;border:0;padding:.85em 1.55em}
+.button span{font-size:1.4em;line-height:1}
+.button:hover,#play:hover i{background:#5134af;text-decoration:none}
+#play{gap:.7em}
+i{border-radius:50%;font:normal .85em Arial;display:grid;place-items:center;width:3em;height:3em;padding-left:.2em;background:none;color:inherit;border:1.5px solid}
+#play:hover i{color:white}
+.social{position:absolute;bottom:2vw;gap:1.2em}
+.social svg{width:24px;display:block}
+.social a:hover{color:#5630ba}
+section,footer{padding:5vw var(--pad)}
+h2{font-size:clamp(44px,6.2vw,140px);margin-bottom:.65em}
+#program,#role,#aktivity{background:var(--ink);color:var(--paper)}
+#program h2,#role h2,#program a{color:var(--lilac)}
+summary,article{border-top:1px solid #8887;padding:1.3em 0}
+summary{list-style:none;justify-content:space-between;font-size:1.2rem;font-weight:650}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font-size:1.4em;font-weight:400}
+details[open]>summary:after{content:'−'}
+#program article,#vzdelani article,#oceneni article{display:grid;grid-template-columns:1fr 2fr auto;align-items:center;gap:1rem}
+#program strong{font-size:clamp(18px,1.65vw,34px);letter-spacing:-.04em}
+#program span{opacity:.7}
+time{font-variant-numeric:tabular-nums}
+.about,#media article,#vzdelani article,#oceneni article{display:grid;grid-template-columns:2fr 3fr;gap:5vw}
+img,video{display:block;width:100%;height:auto;border-radius:6px}
+.about img{position:sticky;top:2em}
+blockquote{font-size:clamp(21px,2vw,40px);margin:0;line-height:1.3;font-weight:600;letter-spacing:-.04em}
+p{max-width:70ch}
+:is(#vzdelani,#oceneni,#aktivity,#tisk){padding-block:0}
+:is(#vzdelani,#oceneni,#aktivity,#tisk)>details>summary{font-size:clamp(26px,3vw,60px);padding:.6em 0;letter-spacing:-.05em}
+#oceneni,#aktivity,#tisk{padding-bottom:5vw}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.grid article{border:0;padding-top:0}
+.grid img,#media img{aspect-ratio:3/2;object-fit:cover;margin-bottom:1em}
+h3{font-size:clamp(21px,2vw,40px);line-height:1.15;letter-spacing:-.045em;margin-bottom:.4em}
+small{display:block;opacity:.8;margin-bottom:.7em}
+ul{padding-left:1em}
+#media article{padding:2em 0}
+#media a{text-decoration:underline}
+#nabidka{padding-top:7vw}
+footer{border-top:1px solid}
+.mail{font-size:5.7vw;letter-spacing:-.06em}
+dialog{background:var(--ink);color:white;width:min(92vw,960px);border:none;padding:1em;text-align:right}
+dialog video{max-height:75vh}
+dialog::backdrop{background:#100d19de}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:950px){
+.grid{grid-template-columns:1fr 1fr}
+.hero{height:540px}
+.poster{height:90%}
+.actions{gap:14px}
+}
+@media(max-width:760px){
+#menu{display:block;order:3;margin-left:12px}
+.contact{margin-left:auto;font-size:14px}
+nav{position:absolute;inset:100% -6vw auto;background:var(--lilac);padding:24px;flex-direction:column;display:none;font-size:20px;border-bottom:1px solid}
+nav.open{display:flex}
+.hero{height:auto;display:block;text-align:center;padding-top:36px}
+.intro p,.actions{justify-content:center}
+.intro p{margin-bottom:20px;font-size:clamp(11px,3vw,16px)}
+h1{font-size:23vw}
+.actions{margin:30px 0 0;font-size:clamp(13px,3.55vw,18px)}
+.button{gap:1em}
+.poster{position:relative;width:112%;height:91vw;right:6%;margin-top:24px}
+.hero{display:flex;flex-direction:column}
+.poster{order:2;right:auto;flex:none}
+.poster svg{top:0}
+.social{display:none}
+section,footer{padding-block:50px}
+.grid,.about,#media article{grid-template-columns:1fr}
+.about img{position:static;max-height:65vh;object-fit:cover}
+#program article{grid-template-columns:1fr auto;gap:.4em}
+#program strong{grid-row:1;grid-column:span 2}
+#program article,#vzdelani article,#oceneni article{font-size:14px}
+.mail{font-size:7vw}
+}
+@media(prefers-reduced-motion:no-preference){
+html{scroll-behavior:smooth}
+.poster svg{transition:transform 1.2s ease-out}
+.poster:hover svg{transform:rotate(24deg)}
+}
+.star{width:1em;vertical-align:middle}
+sup .star{vertical-align:top}
+i:before{content:"";border-block:.45em solid transparent;border-left:.75em solid}
+@media(min-width:761px) and (max-width:950px){
+.hero{height:56vw}
+.actions{font-size:14px}
+.poster{height:96%}
+}
