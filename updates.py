@@ -34,16 +34,20 @@ EVENT_INFO = {
 }
 
 PRESS = [
-    ('Novinky.cz · 16. 11. 2026', 'S manželkou jsme si největšími kritiky, ale na jevišti nás spojuje důvěra',
+    ('public/_assets/media/77ed1172acd35613b60cbed42b65645e.jpg',
+     'Novinky.cz · 16. 11. 2026', 'S manželkou jsme si největšími kritiky, ale na jevišti nás spojuje důvěra',
      'Pavel Režný o tom, jak střídá jeviště s dirigentským pultem a jak s Charlotte zkoušeli Sestru v akci.',
      'https://www.novinky.cz/clanek/kultura-divadlo-herec-pavel-rezny-s-manzelkou-jsme-si-nejvetsimi-kritiky-ale-na-jevisti-nas-spojuje-duvera-40607730'),
-    ('Blesk.cz · 9. 11. 2026', 'Móda významných událostí očima Iny T.',
+    ('public/_assets/media/380963bc81eb81c62977ec0f5e460ab8.jpg',
+     'Blesk.cz · 9. 11. 2026', 'Móda významných událostí očima Iny T.',
      'Ina T. hodnotí, jak Pavel Režný pojal slavnostní dress code při předávání Cen Thálie.',
      'https://www.blesk.cz/clanek/celebrity-modni-policie/852276/moda-vyznamnych-udalosti-ocima-iny-t-velke-vecerni-a-jeste-vetsi-prohresky.html'),
-    ('Prima Ženy · 5. 10. 2026', 'Módní alarm z Thálií',
+    ('photos/MAGKSXncD2o.webp',
+     'Prima Ženy · 5. 10. 2026', 'Módní alarm z Thálií',
      'Mezi hosty, jejichž oblečení zaujalo módní redakci, byl i Pavel Režný.',
      'https://zeny.iprima.cz/modni-alarm-z-thalii-elegan-roku-byl-petr-narozny-523536'),
-    ('Blesk.cz · 3. 10. 2026', 'Divočina na Cenách Thálie',
+    ('photos/MAGKSiDkx5M.webp',
+     'Blesk.cz · 3. 10. 2026', 'Divočina na Cenách Thálie',
      'Reportáž z příchodu hostů do Národního divadla zachycuje i Pavla Režného a jeho volbu večerního oblečení.',
      'https://www.blesk.cz/clanek/celebrity-ceske-celebrity/849606/divocina-na-cenach-thalie-muzske-bradavky-daniela-spinar-jako-ruda-sonja-a-polivka-s-vnadnou-kraskou.html'),
 ]

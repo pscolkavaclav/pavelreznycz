@@ -77,6 +77,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn('CrossFit', sections['bio'])
         self.assertIn('<video controls', sections['media'])
         self.assertEqual(sections['role'].count('<img '), 36)
+        self.assertEqual(sections['tisk'].count('<article><img '), 23)
         originals = json.dumps(json.loads(SOURCE)['page']['A']['A'])
         for url in set(re.findall(r'https?://[^" ]+', originals)):
             self.assertIn(f'href="{url}"', unescape(html))
