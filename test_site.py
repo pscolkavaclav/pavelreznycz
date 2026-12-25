@@ -71,7 +71,7 @@ class SiteTest(unittest.TestCase):
         html = build(self.db)
         sections = dict(re.findall(r'<section id="(\w+)">(.*?)</section>', html, re.S))
         for key, count in dict(vzdelani=5, role=36, aktivity=6, oceneni=9,
-                               tisk=19, media=6, program=66).items():
+                               tisk=23, media=6, program=66).items():
             self.assertEqual(sections[key].count('<article>'), count, key)
         self.assertIn('Domluvit spolupráci', sections['nabidka'])
         self.assertIn('CrossFit', sections['bio'])
@@ -84,6 +84,18 @@ class SiteTest(unittest.TestCase):
             self.assertIn(f'id="{anchor}"', html)
         set_hidden(self.db, 76, True)
         self.assertNotIn('<video', build(self.db))
+
+    def test_updates(self):
+        from build import build
+        html = build(self.db)
+        march = html.split('<summary>Březen 2027</summary>')[1].split('</details>')[0]
+        self.assertEqual(len(set(re.findall(r'eventId=(\d+)', march))), 17)
+        self.assertEqual(march.count('Zadáno'), 3)
+        self.assertIn('Vyprodáno', march)
+        self.assertNotIn('Zeptat se', html)
+        self.assertIn('hudební režie CD', html)
+        self.assertIn('Jsme (nejen) muzikál!', html)
+        self.assertEqual(html.count('open.spotify.com/track/'), 4)
 
     def test_mobile_navigation(self):
         from build import build

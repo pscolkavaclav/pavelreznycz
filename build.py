@@ -8,6 +8,7 @@ import json
 import re
 from string import Template
 
+from updates import EVENT_INFO, PRESS, TICKETS
 from content_db import ROOT, SOURCE, connect, initialize, texts
 
 
@@ -82,9 +83,14 @@ def build(db):
         section = row['section']
         if section == 'terminy':
             date, name, label = lines
-            if label in ('Vstupenky', 'Info') and not url:
-                url, label = '#kontakt', 'Zeptat se'
-            events.append((datetime.strptime(date, '%d.%m.%Y, %H:%M'), name, link(url, label)))
+            start = datetime.strptime(date, '%d.%m.%Y, %H:%M')
+            key = start.isoformat(' ', timespec='minutes')
+            if key in TICKETS:
+                url = f'https://rezervace.plzenskavstupenka.cz/Hall/Event?eventId={TICKETS[key]}&mrsid=6'
+                label = 'Vstupenky'
+            elif key in EVENT_INFO:
+                url, label = EVENT_INFO[key]
+            events.append((start, name, link(url, label)))
             continue
         if section == 'role':
             year, role, venue = lines
@@ -92,6 +98,9 @@ def build(db):
             sections[section].append((int(year), item))
             continue
         if section == 'aktivity':
+            if lines[-1] == 'Dirigent':
+                lines[:0] = ['Dracula – hudební režie CD, vydalo DJKT Plzeň',
+                             'Jsme (nejen) muzikál! – dirigování koncertu']
             works = ''.join(f'<li>{line}</li>' for line in lines[:-1])
             item = f'<article>{photo(row["elements"])}<h3>{lines[-1]}</h3><ul>{works}</ul></article>'
         elif section == 'oceneni':
@@ -127,6 +136,10 @@ def build(db):
         education.append(entry(field, f'{school}<br>{period}'))
     offer = page_text(24)
     roles = [html for _, html in sorted(sections['role'], key=lambda x: -x[0])]
+    recent = [
+        f'<article><small>{source}</small><h3>{link(url, title)}</h3><p>{description}</p></article>'
+        for source, title, description, url in PRESS
+    ]
     template = Template((ROOT / 'page.html').read_text())
     return template.substitute(
         bio=clean(bio[1]), quote=clean(bio[2].lstrip('“')),
@@ -136,7 +149,7 @@ def build(db):
         roles=gallery(roles, 6, 'Další role'),
         activities=gallery(sections['aktivity'], 6, ''),
         awards=''.join(sections['oceneni']),
-        press=gallery(sections['tisk'], 3, 'Další články'),
+        press=gallery(recent + sections['tisk'], 3, 'Další články'),
         media='\n'.join(sections['media']),
         offer=paragraphs([offer[-1], offer[0].lstrip('“').replace('emailem', 'e-mailem'),
                           offer[1].rstrip('„')])
