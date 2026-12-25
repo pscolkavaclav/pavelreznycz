@@ -7,12 +7,25 @@ from pathlib import Path
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page(reduced_motion='reduce')
+ p.context.grant_permissions(['clipboard-read','clipboard-write'])
+ p.set_default_timeout(3000)
  p.on('pageerror',lambda e: print(e))
  for w in (1366,390,768,320):
   p.set_viewport_size(dict(width=w,height=850))
   p.goto(f'http://127.0.0.1:{server.server_port}/')
   p.evaluate('document.fonts.ready')
   if w in (1366,390):p.screenshot(path=f'{w}.png')
+  p.click(".cast button:last-child")
+  assert p.locator("#portrait").get_attribute("alt").startswith("Smrt")
+  p.click('.dock a:first-child')
+  p.evaluate("location.hash=document.querySelectorAll('#program article')[60].id")
+  p.wait_for_selector("#program article:target",timeout=2000)
+  p.click('#program article:target .copy')
+  assert p.evaluate('navigator.clipboard.readText()') == p.url
+  p.reload()
+  p.wait_for_selector('#program article:target')
+  assert p.locator('.dock a').first.bounding_box()['height'] <= 62
+  p.evaluate("scrollTo(0,0)")
   p.click('#play')
   p.wait_for_timeout(300)
   print(w,p.evaluate('document.querySelector("video").readyState'))

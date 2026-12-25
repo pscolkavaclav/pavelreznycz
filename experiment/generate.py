@@ -13,11 +13,13 @@ def render(key):
     content = sections[key].replace('src="', 'src="data/').replace('poster="', 'poster="data/')
     content = content.replace('>BIO<', '>O mně<').replace('>Termíny<', '>Program<')
     content = content.replace('<video ', '<video id="trailer" ')
+    if key == 'program':
+        content = re.sub(r'<article><time datetime="([0-9T:-]+)">',
+                         r'<article id="termin-\1"><time datetime="\1">', content)
     if key in ('vzdelani', 'oceneni', 'aktivity', 'tisk'):
         content = '<details>' + content.replace('<h2>', '<summary>').replace('</h2>', '</summary>') + '</details>'
     return f'<section id="{key}">{content}</section>'
 
-rays = ''.join(f'<path transform="rotate({i})" d="M-5 0V99H5V0Z"/>' for i in range(0,360,20))
 page = Template((root/'template.html').read_text()).substitute(
-    rays=rays, sections='\n'.join(map(render, order)))
+    stage=(root/'stage.html').read_text(), sections='\n'.join(map(render, order)))
 (root/'index.html').write_text(page)
