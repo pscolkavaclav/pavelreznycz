@@ -2,6 +2,8 @@
 
 [Veřejný web](https://pscolkavaclav.github.io/pavelreznycz/) používá přímo `index.html`, `style.css` a soubory v `photos/` a `public/_assets/`. GitHub Pages publikuje kořen větve `main`. Soubor `.nojekyll` umožňuje načítat i složky s podtržítkem.
 
+Hlavní adresa webu je https://pavelrezny.cz/ (Cloudflare). Míří na ni kanonická adresa, náhled pro sdílení i strukturovaná data v `page.html`. Na doménu patří `index.html`, `style.css`, `stage.js`, `robots.txt`, `sitemap.xml`, `photos/` a `public/`. Zkušební verze v `redesign/` a `experiment/` mají zákaz indexování.
+
 ## Úpravy webu
 
 Šablona je v `page.html`. Po změně šablony nebo viditelnosti položek v SQLite spusťte `python3 build.py` a publikujte aktualizovaný `index.html`. Pro náhled otevřete tento soubor v prohlížeči. Databáze je lokální, sestavení v nové kopii bez databáze použije všechny výchozí položky. Skrytí položek nezajišťuje soukromí zdrojových dat.

@@ -56,11 +56,24 @@ def paragraphs(lines):
     return ''.join(f'<p>{clean(line)}</p>' for line in lines)
 
 
-def photo(elements):
+ALTS = {
+    'MAGKS2iOeI4': 'Budova Nové scény Divadla J. K. Tyla v Plzni',
+    'MAGKYar0tBI': 'Pavel Režný při dirigování',
+    'MAGKYrGtCbg': 'Pavel Režný diriguje podle partitury',
+    'MAGKYsXcyi0': 'Pavel Režný u klavíru na jevišti',
+    'MAGKYrdbpuQ': 'Pavel Režný u dirigentského pultu',
+    'MAGKYq3l2hc': 'Pavel Režný hraje na klavír',
+    'MAGKYrAVuY8': 'Pavel Režný moderuje s mikrofonem v ruce',
+}
+
+
+def photo(elements, alt=None):
     for identifier in re.findall(r'"A\?": "d", "A": "(MA[\w-]+)"', elements):
         path = f'photos/{identifier}.webp'
         if (ROOT / path).is_file():
-            return f'<img src="{path}" loading="lazy" decoding="async" alt="">'
+            if alt is not None:
+                alt = ALTS.get(identifier, alt)
+            return f'<img src="{path}" loading="lazy" decoding="async" alt="{alt or ""}">'
     raise ValueError('Chybí fotografie položky')
 
 
@@ -95,7 +108,7 @@ def build(db):
             continue
         if section == 'role':
             year, role, venue = lines
-            item = f'<article>{photo(row["elements"])}<h3>{role}</h3><small>{year} · {venue}</small></article>'
+            item = f'<article>{photo(row["elements"], f"Pavel Režný jako {role}")}<h3>{role}</h3><small>{year} · {venue}</small></article>'
             sections[section].append((int(year), item))
             continue
         if section == 'aktivity':
@@ -103,7 +116,7 @@ def build(db):
                 lines[:0] = ['Dracula – hudební režie CD, DJKT Plzeň, 2026',
                              'Jsme (nejen) muzikál!, DJKT Plzeň, 2026']
             works = ''.join(f'<li>{line}</li>' for line in lines[:-1])
-            item = f'<article>{photo(row["elements"])}<h3>{lines[-1]}</h3><ul>{works}</ul></article>'
+            item = f'<article>{photo(row["elements"], lines[-1])}<h3>{lines[-1]}</h3><ul>{works}</ul></article>'
         elif section == 'oceneni':
             item = entry(lines[0], ' '.join(lines[1:]))
         elif section == 'tisk':
@@ -142,7 +155,9 @@ def build(db):
         f'<small>{source} · Foto: {credit}</small><h3>{link(url, title)}</h3><p>{description}</p></article>'
         for image, alt, credit, source, title, description, url in PRESS
     ]
-    template = Template((ROOT / 'page.html').read_text())
+    # The raw template is public too, so only the built page may be indexed.
+    template = Template((ROOT / 'page.html').read_text().replace(
+        'content="noindex"', 'content="max-image-preview:large"'))
     return template.substitute(
         bio=clean(bio[1]), quote=clean(bio[2].lstrip('“')),
         story=paragraphs([bio[3], bio[4].rstrip('”')]),

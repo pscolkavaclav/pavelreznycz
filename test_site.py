@@ -136,3 +136,23 @@ class SiteTest(unittest.TestCase):
         self.assertIn('src="stage.js?v=5"', html)
         social = html.split('<div class="social">')[1].split("</div>")[0]
         self.assertEqual(re.findall(r'aria-label="([^"]+)"', social), ["Instagram", "Facebook", "E-mail"])
+
+    def test_seo(self):
+        from build import build
+        html = build(self.db)
+        url = 'https://pavelrezny.cz/'
+        self.assertNotIn('github.io', html)
+        self.assertNotIn('noindex', html)
+        self.assertIn(f'<link rel="canonical" href="{url}">', html)
+        self.assertIn(f'<meta property="og:url" content="{url}">', html)
+        image = re.search(r'og:image" content="([^"]+)"', html)[1]
+        self.assertTrue(image.startswith(url))
+        self.assertTrue((ROOT / image.removeprefix(url)).is_file())
+        data = json.loads(re.search(r'ld\+json">(.*?)</script>', html, re.S)[1])
+        self.assertEqual([x['@type'] for x in data['@graph']], ['WebSite', 'ProfilePage', 'Person'])
+        for key in ('role', 'aktivity'):
+            section = html.split(f'<section id="{key}">')[1].split('</section>')[0]
+            self.assertNotIn('alt=""', section)
+        self.assertIn(url + 'sitemap.xml', (ROOT / 'robots.txt').read_text())
+        for page in ('page.html', 'redesign/index.html', 'experiment/index.html', 'experiment/data/index.html'):
+            self.assertIn('content="noindex"', (ROOT / page).read_text(), page)
