@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pavel Režný | Herec, zpěvák a dirigent</title>
 <meta name="description" content="Pavel Režný, muzikálový herec Divadla J. K. Tyla v Plzni a držitel Ceny Thálie. Termíny představení, vstupenky, rozhovory a kontakt.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=dates1">
 <link rel="icon" href="public/_assets/images/3302dd26d6ef4be96ba48eef969837e8.png" sizes="192x192">
 <link rel="apple-touch-icon" href="public/_assets/images/412018e77dbdcd72cebff7fc159cacff.png" sizes="180x180">
 <meta name="theme-color" content="#606060">
@@ -49,10 +49,6 @@
 </div>
 </header>
 <main>
-<aside id="upcoming" aria-labelledby="upcoming-title" hidden>
-<div><h2 id="upcoming-title">Nejbližší termíny</h2><a href="#program">Celý program ↓</a></div>
-<div class="dates"></div>
-</aside>
 <section id="bio">
 <div class="about">
 <img loading="lazy" src="public/_assets/media/380963bc81eb81c62977ec0f5e460ab8.jpg" alt="Pavel Režný u klavíru" width="1500" height="2248">
@@ -153,7 +149,16 @@
 <small>Foto: Martina Root, Irena Štěrbová, web DJKT, soukromý archiv</small>
 <a href="#nahoru">Zpět nahoru ↑</a>
 </footer>
-<details class="spotify">
+<div class="dock">
+<details id="upcoming" name="dock" hidden>
+<summary><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M6 2v4m8-4v4M2 9h16M6 13h2"/></svg>Termíny</summary>
+<div>
+<h2>Nejbližší termíny</h2>
+<div class="dates"></div>
+<a class="all-dates" href="#program">Celý program ↓</a>
+</div>
+</details>
+<details class="spotify" name="dock">
 <summary><i aria-hidden="true">♫</i> Spotify</summary>
 <div>
 <a href="https://open.spotify.com/artist/7jqnvIA6J7mGexdBIgInxT" target="_blank" rel="noopener">Pavel Režný na Spotify ↗</a>
@@ -164,9 +169,23 @@
 <a href="https://open.spotify.com/track/6lh3VtIRSn5lCHh5PF6V5c" target="_blank" rel="noopener">Nejkrásnější krajina ↗</a>
 </div>
 </details>
+</div>
 <script>
 (() => {
   const panel = document.querySelector('#upcoming');
+  const dock = panel.parentElement;
+  document.addEventListener('click', event => {
+    if (!dock.contains(event.target) || event.target.closest('a')) {
+      dock.querySelectorAll('details[open]').forEach(item => item.open = false);
+    }
+  });
+  document.addEventListener('keydown', event => {
+    const active = dock.querySelector('details[open]');
+    if (event.key === 'Escape' && active) {
+      active.open = false;
+      active.querySelector('summary').focus();
+    }
+  });
   const times = Array.from(document.querySelectorAll('#program time'));
   const clock = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Europe/Prague', year: 'numeric', month: '2-digit', day: '2-digit',
