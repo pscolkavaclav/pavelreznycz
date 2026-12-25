@@ -106,15 +106,15 @@ class SiteTest(unittest.TestCase):
         html = build(self.db)
         menu = html.split('<nav id="menu"')[1].split('</nav>')[0]
         anchors = re.findall(r'href="#([^"]+)"', menu)
-        self.assertEqual(anchors, ['nahoru', 'oceneni', 'bio', 'vzdelani', 'role', 'aktivity',
-                                   'tisk', 'media', 'program', 'nabidka', 'kontakt'])
+        self.assertEqual(anchors, ['nahoru', 'program', 'oceneni', 'bio', 'vzdelani', 'role', 'aktivity',
+                                   'tisk', 'media', 'nabidka', 'kontakt'])
         self.assertEqual(anchors, re.findall(r'<(?:body|section|footer) id="([^"]+)"', html))
         self.assertIn('popovertarget="menu"', html)
         header = html.split('<header>')[1].split('</header>')[0]
         self.assertIn('<h1>Pavel Režný</h1>', header)
         self.assertIn('Herec / Zpěvák / Dirigent', header)
-        self.assertEqual(header.count('<figure '), 4)
+        self.assertEqual(len(set(re.findall(r'data-title="([^"]+)"', header))), 11)
         self.assertIn('class="shows"', header)
-        self.assertIn('src="stage.js"', html)
+        self.assertIn('src="stage.js?v=2"', html)
         social = html.split('<div class="social">')[1].split("</div>")[0]
         self.assertEqual(re.findall(r'aria-label="([^"]+)"', social), ["Instagram", "Facebook", "E-mail"])

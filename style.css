@@ -76,7 +76,7 @@ html:has(#menu:popover-open){overflow:hidden}
 .quick{display:flex;gap:clamp(10px,3vw,40px);padding-left:3vw;font-size:clamp(13px,3.8vw,15px);white-space:nowrap}
 .quick a{padding:10px 0}
 @media(max-width:420px){.quick a[href="#kontakt"]{display:none}}
-.quick a:first-child,#menu a[href="#oceneni"]{color:var(--accent)}
+.quick a:first-child,#menu a[href="#program"]{color:var(--accent)}
 @media(min-width:1200px){
 .quick{display:none}
  .bar button{display:none}
@@ -124,11 +124,9 @@ footer{padding-bottom:100px}
  .dock summary{padding-inline:7px;font-size:14px}
 }
 
-.honour,#oceneni article:first-of-type small{
+#oceneni article:first-of-type small{
  font:600 clamp(12px,1.1vw,16px)/1.5 var(--font);letter-spacing:.13em;text-transform:uppercase
 }
-.honour{display:inline-flex;align-items:center;gap:12px;color:#ffe0a9;margin-top:1.6vw;padding:8px 0}
-.honour:before,.honour:after{content:"";width:32px;height:1px;background:currentColor}
 #oceneni{width:100%;padding-inline:max(6%,(100% - 1100px)/2);background:radial-gradient(ellipse at top,#25384c,transparent 72%),#080f18;--line:1px solid #ffd99c38}
 blockquote{font-family:Georgia,serif;font-weight:400;font-style:italic}
 #oceneni h2,#oceneni small,#program a,#media article a,.mail{color:var(--accent)}
@@ -144,11 +142,16 @@ blockquote{font-family:Georgia,serif;font-weight:400;font-style:italic}
 
 /* Úvodní galerie */
 header{background:#060c13;padding-bottom:38px}
-.stage{position:relative;isolation:isolate;height:clamp(390px,61svh,820px);overflow:hidden;touch-action:pan-y pinch-zoom;user-select:none}
-.stage figure,.stage:after{position:absolute;inset:0;margin:0;z-index:-1}
-.stage figure{opacity:0;visibility:hidden;transition:opacity .55s,visibility .55s}
-.stage .current{opacity:1;visibility:visible}
-.stage img{height:100%;object-fit:cover;object-position:55% 40%}
+.stage{position:relative;isolation:isolate;height:clamp(390px,61svh,820px);overflow:hidden;user-select:none}
+.slides,.stage:after{position:absolute;inset:0}
+.slides{display:flex;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.slides figure{margin:0;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.stage:after,.intro,.controls{pointer-events:none}
+.stage:after{z-index:1}
+.intro,.controls{z-index:2}
+.stage a,.stage button{pointer-events:auto}
+.tickets{margin-top:16px;text-shadow:none;padding:12px 22px}
+.stage img{display:block;width:100%;height:100%;object-fit:cover;object-position:55% 40%}
 .stage:after{content:"";background:linear-gradient(90deg,#030812df,transparent 69%),linear-gradient(transparent 55%,#060c13)}
 .intro{position:absolute;left:6%;top:44%;transform:translateY(-50%);text-align:center;text-shadow:0 2px 18px #0009}
 h1{font:400 clamp(66px,8.2vw,160px)/1.12 Georgia,serif;letter-spacing:-.06em;margin:10px 0 0;color:#ffefc5}
@@ -195,4 +198,16 @@ main section h2,footer h2,.bill-head h2{font:400 clamp(26px,3vw,48px)/1.2 var(--
  .bill-head h2{letter-spacing:.05em}
  main section h2,footer h2{font-size:clamp(21px,6vw,36px);letter-spacing:.04em}
 }
-@media(prefers-reduced-motion:reduce){.stage figure{transition:none}}
+
+.shows a[href*="plzenskavstupenka"],.shows a[href*="webticket"],#program a[href*="plzenskavstupenka"],#program a[href*="webticket"]{
+ display:inline-flex;align-items:center;justify-content:center;justify-self:start;align-self:center;
+ background:var(--accent);color:#101a25;border-radius:24px;padding:10px 15px;min-height:44px;font-weight:600;letter-spacing:.04em
+}
+#program{padding-top:48px}
+@media(max-width:600px){
+ .tickets{margin-top:8px;padding:10px 18px;font-size:14px}
+ .intro{bottom:100px}
+ .controls{bottom:27px}
+ .production{max-width:48%}
+ #program a[href]{justify-self:end}
+}
