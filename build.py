@@ -99,8 +99,8 @@ def build(db):
             continue
         if section == 'aktivity':
             if lines[-1] == 'Dirigent':
-                lines[:0] = ['Dracula – hudební režie CD, vydalo DJKT Plzeň',
-                             'Jsme (nejen) muzikál! – dirigování koncertu']
+                lines[:0] = ['Dracula – hudební režie CD, DJKT Plzeň, 2026',
+                             'Jsme (nejen) muzikál!, DJKT Plzeň, 2026']
             works = ''.join(f'<li>{line}</li>' for line in lines[:-1])
             item = f'<article>{photo(row["elements"])}<h3>{lines[-1]}</h3><ul>{works}</ul></article>'
         elif section == 'oceneni':
