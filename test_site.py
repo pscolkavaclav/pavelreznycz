@@ -117,9 +117,14 @@ class SiteTest(unittest.TestCase):
         self.assertIn('class="shows"', header)
         self.assertIn('href="#media">Videa</a>', menu)
         self.assertNotIn('<output>', header)
-        self.assertNotIn('<button', header)
+        self.assertIn('class="dots"', header)
+        self.assertNotRegex(html, '[↗↓↑]')
+        self.assertNotIn('<p>Pavel Režný</p>', html)
+        quick = html.split('<div class="quick">')[1].split('</div>')[0]
+        self.assertEqual(re.findall(r'href="#(\w+)"', quick),
+                         ['program', 'bio', 'oceneni', 'kontakt'])
         self.assertIn('photos/dracula-dekovacka.jpg', header)
         self.assertLess(html.index('class="shows"'), html.index('id="program"'))
-        self.assertIn('src="stage.js?v=3"', html)
+        self.assertIn('src="stage.js?v=4"', html)
         social = html.split('<div class="social">')[1].split("</div>")[0]
         self.assertEqual(re.findall(r'aria-label="([^"]+)"', social), ["Instagram", "Facebook", "E-mail"])

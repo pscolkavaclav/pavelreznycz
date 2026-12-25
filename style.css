@@ -75,7 +75,7 @@ html:has(#menu:popover-open){overflow:hidden}
 .social a:hover{transform:scale(1.05)}
 .quick{display:flex;gap:clamp(10px,3vw,40px);padding-left:3vw;font-size:clamp(13px,3.8vw,15px);white-space:nowrap}
 .quick a{padding:10px 0}
-@media(max-width:420px){.quick a[href="#kontakt"]{display:none}}
+@media(max-width:360px){.quick{gap:9px;font-size:13px}}
 .quick a:first-child,#menu a[href="#program"]{color:var(--accent)}
 @media(min-width:1200px){
 .quick{display:none}
@@ -208,6 +208,17 @@ main section h2,footer h2,.bill-head h2{font:400 clamp(26px,3vw,48px)/1.2 var(--
  .tickets{margin-top:8px;padding:10px 18px;font-size:14px}
  .intro{bottom:100px}
  .controls{bottom:27px}
- .production{max-width:100%}
+
  #program a[href]{justify-self:end}
+}
+
+.dots{display:flex;pointer-events:auto}
+.dots button{display:grid;place-items:center;width:24px;height:32px;padding:0;border:0;background:none;cursor:pointer}
+.dots button:before{content:"";width:7px;height:7px;border-radius:50%;background:#ffffff87;box-shadow:0 1px 4px #0009}
+.dots button:hover:before{background:white}
+.dots button[aria-current]:before{background:var(--accent);width:10px;height:10px}
+@media(max-width:600px){
+ .controls{bottom:18px;flex-direction:column;gap:3px}
+ .production{margin:0;text-align:center}
+ .dots button{width:min(24px,7.8vw)}
 }

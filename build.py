@@ -15,7 +15,7 @@ from content_db import ROOT, SOURCE, connect, initialize, texts
 def link(url, label):
     if not url:
         return f'<span>{label}</span>'
-    return f'<a href="{escape(url)}">{label} ↗</a>'
+    return f'<a href="{escape(url)}">{label}</a>'
 
 
 def group(title, body):
