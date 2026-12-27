@@ -52,7 +52,8 @@ summary{font:clamp(24px,3vw,34px) var(--font);padding:24px 0;cursor:pointer;list
 summary::-webkit-details-marker{display:none}
 summary:after{content:"+";float:right}
 [open]>summary:after{content:"−"}
-.button{display:inline-block;background:var(--accent);padding:15px 25px;color:#181411;border-radius:32px;font-size:15px;font-weight:bold}
+/* Optické vycentrování písma Franklin posunem o 2 px dolů. */
+.button{display:inline-block;background:var(--accent);padding:17px 25px 13px;color:#181411;border-radius:32px;font-size:15px;font-weight:bold}
 .button:hover{background:white;color:#111;text-decoration:none}
 .about{display:grid;grid-template-columns:38% auto;align-items:center;gap:8%}
 blockquote{font:italic 400 clamp(27px,3vw,42px)/1.15 var(--serif);margin:0 0 24px}
@@ -131,7 +132,7 @@ header{background:var(--dark);padding-bottom:clamp(26px,3vw,38px)}
 }
 .tag,.production,.bill-head a,.shows a,.shows .past{font:500 13px/1.4 var(--font);text-transform:uppercase;letter-spacing:.13em}
 .tag{letter-spacing:.26em}
-.tickets{margin-top:16px;text-shadow:none;padding:12px 22px}
+.tickets{margin-top:16px;text-shadow:none;padding:14px 22px 10px}
 .controls{position:absolute;z-index:2;bottom:40px;right:6%;left:6%;display:flex;align-items:center;gap:14px;pointer-events:none}
 .production{margin-right:auto}
 .dots{display:flex;pointer-events:auto}
@@ -140,9 +141,6 @@ header{background:var(--dark);padding-bottom:clamp(26px,3vw,38px)}
 .dots button:hover:before{background:white}
 .dots button[aria-current]:before{background:var(--accent);width:10px;height:10px}
 @media(max-width:740px){
-  /* Písmo Franklin opticky sedí výš. Posun o 2 px zachová výšku tlačítek. */
-  .button{padding-block:17px 13px}
-  .tickets{padding-block:14px 10px}
   .stage{height:clamp(395px,56svh,610px)}
   .stage:after{background:linear-gradient(transparent 23%,#060c1380 52%,var(--dark) 99%)}
   .stage img{object-position:65% 40%}
@@ -200,7 +198,7 @@ header{background:var(--dark);padding-bottom:clamp(26px,3vw,38px)}
 /* Tlačítko na vstupenky a neaktivní štítek proběhlého termínu */
 .shows .ticket,#program .ticket,#program .past{
   display:inline-flex;align-items:center;justify-content:center;justify-self:start;align-self:center;
-  background:var(--accent);color:#101a25;border-radius:24px;padding:10px 15px;min-height:44px;font-weight:600;letter-spacing:.04em
+  background:var(--accent);color:#101a25;border-radius:24px;padding:12px 15px 8px;min-height:44px;font-weight:600;letter-spacing:.04em
 }
 #program .past{background:#ffffff12;color:#ffffff80;cursor:not-allowed}
 @media(max-width:600px){
@@ -246,14 +244,15 @@ footer small{margin:45px 0 20px}
 /* === Plovoucí odkazy a panely === */
 .social,.dock{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px}
 .social{left:12px;z-index:3}
-.social a{display:block;width:44px;border-radius:50%;box-shadow:0 6px 24px #0005}
+.social a{display:block;width:44px;border-radius:50%}
 .social a:hover{transform:scale(1.05)}
 .social a:focus-visible{outline:2px solid white;outline-offset:2px}
 .social svg{display:block;width:100%}
 .dock{right:12px;z-index:4}
 #upcoming{--pill:#fdeab1;--panel:linear-gradient(145deg,#fff6e6,#f9e6c6);--line:1px solid #613a192b;--accent:#833606;color:#302014}
 .spotify{--pill:#1ed760;--panel:linear-gradient(150deg,#174a32,#0a2017 75%);--accent:#78f6a5;color:#f5fff7}
-.dock summary{display:flex;align-items:center;gap:8px;padding:10px 15px;border:var(--line);border-radius:24px;box-shadow:0 6px 24px #0005;background:var(--pill);color:#171711;font:600 16px/24px var(--font)}
+.dock summary{display:flex;align-items:center;gap:8px;padding:12px 15px 8px;border:var(--line);border-radius:24px;box-shadow:0 6px 24px #0005;background:var(--pill);color:#171711;font:600 16px/24px var(--font)}
+.dock summary svg{transform:translateY(-2px)}
 .dock summary:after{margin-left:5px}
 .dock summary:hover,.dock [open] summary{color:#111;text-decoration:none;filter:brightness(1.08);box-shadow:0 0 0 2px #19191980,0 5px 18px #0005}
 .dock details>div{position:absolute;bottom:calc(100% + 10px);right:0;width:min(380px,100vw - 24px);max-height:calc(100dvh - 140px);overflow:auto;padding:6px 18px 10px;border:var(--line);border-radius:20px;box-shadow:0 6px 24px #0005;background:var(--panel)}
@@ -272,15 +271,15 @@ footer small{margin:45px 0 20px}
 @media(max-width:740px){
   :root{
     --safe-bottom:env(safe-area-inset-bottom,0px);
-    --dock-space:calc(82px + var(--safe-bottom));
+    --dock-padding:calc(10px + var(--safe-bottom));
+    --dock-space:calc(72px + var(--dock-padding));
     scroll-padding-bottom:var(--dock-space);
   }
-  .shows .ticket,#program .ticket,#program .past{padding-block:12px 8px}
   footer{padding-bottom:calc(var(--dock-space) + 24px)}
   .bottom-bar{
     position:fixed;bottom:0;left:0;right:0;width:100%;z-index:4;
     display:grid;grid-template-columns:1fr auto;align-items:center;
-    padding:10px max(2.5vw,env(safe-area-inset-right)) calc(10px + var(--safe-bottom)) max(2.5vw,env(safe-area-inset-left));
+    padding:10px max(2.5vw,env(safe-area-inset-right)) var(--dock-padding) max(2.5vw,env(safe-area-inset-left));
     --size:clamp(34px,10.5vw,44px);
   }
   /* Jedna skleněná plocha i pod bezpečným okrajem iPhonu. */
@@ -298,6 +297,8 @@ footer small{margin:45px 0 20px}
   }
   /* Safari může převzít barvu pevného okraje pod adresní řádek. */
   @supports (-webkit-touch-callout:none){
+    /* Pod ikonami zbývá 14 px skla před tmavým přechodem. */
+    :root{--dock-padding:calc(24px + var(--safe-bottom))}
     .bottom-bar::before{bottom:min(0px,100svh - 100lvh)}
     .bottom-bar::after{
       content:"";position:fixed;inset:auto 0 0;height:calc(10px + var(--safe-bottom));
@@ -308,10 +309,7 @@ footer small{margin:45px 0 20px}
     .bottom-bar::before{background:var(--dark);-webkit-backdrop-filter:none;backdrop-filter:none}
   }
   .social,.dock{position:static;gap:clamp(4px,1.6vw,8px)}
-  .social a{width:var(--size);box-shadow:none}
-  .social svg>circle:first-of-type{fill:#d8b377}
-  .social [stroke="white"]{stroke:#050b0e}
-  .social [fill="white"]{fill:#050b0e}
+  .social a{width:var(--size)}
   .dock summary{
     height:var(--size);padding:4px clamp(8px,2.7vw,15px) 0;gap:4px;
     font-size:clamp(14px,3.8vw,16px);box-shadow:none;
