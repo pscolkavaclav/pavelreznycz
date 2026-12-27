@@ -100,6 +100,12 @@ def akce_terminu(termin, ted):
     return odkaz(termin['odkaz'], termin['stav'], trida)
 
 
+def radek_terminu(t, ted):
+    d = zacatek(t)
+    return (f'<article><time datetime="{d:%Y-%m-%dT%H:%M:%S}">{d.day}. {d.month}. · {d:%H:%M}</time>'
+            f'<strong>{escape(t["nazev"])}</strong>{akce_terminu(t, ted)}</article>')
+
+
 def program(terminy, ted):
     if not terminy:
         return '<p>Momentálně nejsou vypsané žádné termíny.</p>'
@@ -107,12 +113,9 @@ def program(terminy, ted):
     otevreny = (budouci or terminy)[0]['datum'][:7]
     casti = []
     for mesic, skupina in groupby(terminy, key=lambda t: t['datum'][:7]):
-        radky = []
-        for t in skupina:
-            d = zacatek(t)
-            radky.append(f'<article><time datetime="{d:%Y-%m-%dT%H:%M:%S}">{d.day}. {d.month}. · {d:%H:%M}</time>'
-                         f'<strong>{escape(t["nazev"])}</strong>{akce_terminu(t, ted)}</article>')
-        nadpis = f'{MESICE[d.month - 1]} {d.year}'
+        rok, cislo_mesice = map(int, mesic.split("-"))
+        radky = [radek_terminu(t, ted) for t in skupina]
+        nadpis = f'{MESICE[cislo_mesice - 1]} {rok}'
         casti.append(rozbalovaci(nadpis, '\n'.join(radky), mesic == otevreny))
     return '\n'.join(casti)
 
@@ -195,7 +198,10 @@ def verze(soubor):
 
 def sestav(terminy, ted):
     sablona = Template((ROOT / 'sablona.html').read_text(encoding='utf-8'))
+    nejblizsi = [t for t in terminy if zacatek(t) > ted][:3]
     return sablona.substitute(
+        nejblizsi='\n'.join(radek_terminu(t, ted) for t in nejblizsi),
+        skryt_terminy='' if nejblizsi else ' hidden',
         verze_css=verze('style.css'),
         verze_js=verze('stage.js'),
         udalosti=udalosti(terminy, nacti('mista'), ted),

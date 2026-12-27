@@ -132,7 +132,7 @@
   // Pražský čas ve stejném tvaru jako v atributu datetime, bez ohledu na pásmo návštěvníka.
   const prague = (shift = 0) => clock.format(Date.now() - shift).replace(' ', 'T');
   const start = time => time.dateTime.slice(0, 16);
-  let first;
+  let first = null;
 
   function updatePast() {
     const finished = prague(3 * HOUR);
@@ -158,15 +158,18 @@
     const next = [...program.querySelectorAll('time')].filter(time => start(time) > now).slice(0, 3);
     if (first === next[0]) return;
     // Měsíc s nejbližším termínem otevřít jen při načtení, potom rozhoduje návštěvník.
-    if (!first) {
+    if (!first && next.length) {
       const current = next[0].closest('details');
       for (const month of program.querySelectorAll('details')) month.open = month === current;
     }
     first = next[0];
     bill.hidden = panel.hidden = !first;
-    const copies = () => next.map(time => time.closest('article').cloneNode(true));
-    bill.querySelector('.shows').replaceChildren(...copies());
-    panel.querySelector('.dates').replaceChildren(...copies());
+    // Při načtení jsou karty už v HTML. Nahradit je jen po změně termínů.
+    for (const list of [bill.querySelector('.shows'), panel.querySelector('.dates')]) {
+      const shown = [...list.querySelectorAll('time')];
+      if (shown.length === next.length && shown.every((time, i) => start(time) === start(next[i]))) continue;
+      list.replaceChildren(...next.map(time => time.closest('article').cloneNode(true)));
+    }
   }
 
   refresh();

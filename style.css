@@ -1,6 +1,6 @@
 /* === Základ === */
-@font-face{font-family:Franklin;font-weight:400;src:url(public/fonts/franklin-400.woff2) format("woff2");font-display:swap}
-@font-face{font-family:Franklin;font-weight:600;src:url(public/fonts/franklin-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Franklin;font-weight:400;src:url(public/fonts/franklin-400.woff2) format("woff2");font-display:block}
+@font-face{font-family:Franklin;font-weight:600;src:url(public/fonts/franklin-600.woff2) format("woff2");font-display:block}
 
 :root{
   --accent:#fdeab1;
@@ -135,7 +135,7 @@ header{background:var(--dark);padding-bottom:clamp(26px,3vw,38px)}
 .tickets{margin-top:16px;text-shadow:none;padding:14px 22px 10px}
 .controls{position:absolute;z-index:2;bottom:40px;right:6%;left:6%;display:flex;align-items:center;gap:14px;pointer-events:none}
 .production{margin-right:auto}
-.dots{display:flex;pointer-events:auto}
+.dots{display:flex;min-height:32px;pointer-events:auto}
 .dots button{display:grid;place-items:center;width:24px;height:32px;padding:0;border:0;background:none;cursor:pointer}
 .dots button:before{content:"";width:7px;height:7px;border-radius:50%;background:#ffffff87;box-shadow:0 1px 4px #0009}
 .dots button:hover:before{background:white}

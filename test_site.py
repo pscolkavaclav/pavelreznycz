@@ -93,6 +93,19 @@ class StrankaTest(unittest.TestCase):
     def setUpClass(cls):
         cls.html = sestav(nacti('terminy'), TED)
 
+    def test_nejblizsi_terminy_pri_nacteni(self):
+        terminy = [termin(f'2027-01-{den:02}T10:00') for den in range(10, 15)]
+        html = sestav(terminy, TED)
+        for trida in ('shows', 'dates'):
+            karty = html.split(f'<div class="{trida}">')[1].split('</div>')[0]
+            self.assertEqual(re.findall(r'datetime="([^"]+)"', karty),
+                             [t['datum'] + ':00' for t in terminy[1:4]])
+        self.assertIn('<details id="upcoming" name="dock">', html)
+        for data in ([], terminy[:1]):
+            html = sestav(data, TED)
+            self.assertIn('<div class="playbill" hidden>', html)
+            self.assertIn('<details id="upcoming" name="dock" hidden>', html)
+
     def test_sekce(self):
         for nazev, pocet in {'oceneni': 'oceneni', 'vzdelani': 'vzdelani', 'role': 'role',
                              'aktivity': 'aktivity', 'tisk': 'tisk', 'media': 'videa'}.items():
