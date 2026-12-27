@@ -289,7 +289,7 @@ footer small{margin:45px 0 20px}
   .social [stroke="white"]{stroke:#050b0e}
   .social [fill="white"]{fill:#050b0e}
   .dock summary{
-    height:var(--size);padding:0 clamp(8px,2.7vw,15px);gap:4px;
+    height:var(--size);padding:4px clamp(8px,2.7vw,15px) 0;gap:4px;
     font-size:clamp(14px,3.8vw,16px);box-shadow:none;
   }
   .dock summary:after{margin:0}
