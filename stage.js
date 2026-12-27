@@ -3,16 +3,6 @@
   const bar = document.querySelector('.bar');
   const menu = [...bar.querySelectorAll('#menu a')];
   const sections = menu.map(link => document.querySelector(link.hash));
-  // Na telefonu zůstávají zkratky a k nim právě zobrazená sekce, i když zkratku nemá.
-  const quick = bar.querySelector('.quick');
-  const shortcuts = new Set([...quick.children].map(link => link.hash));
-  quick.replaceChildren(...menu.map(link => {
-    const copy = link.cloneNode(true);
-    if (link.hash === '#aktivity') copy.textContent = 'Aktivity';
-    if (link.hash === '#role') copy.textContent = 'Role';
-    if (!shortcuts.has(link.hash)) copy.classList.add('extra');
-    return copy;
-  }));
   bar.querySelector('#menu').addEventListener('click', event => {
     if (event.target.closest('a')) event.currentTarget.hidePopover();
   });

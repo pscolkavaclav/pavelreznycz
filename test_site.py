@@ -105,6 +105,10 @@ class StrankaTest(unittest.TestCase):
             self.assertEqual(bool(venku), 'target="_blank" rel="noopener"' in tag, tag)
         for kotva in re.findall(r'href="#([^"]+)"', self.html):
             self.assertIn(f'id="{kotva}"', self.html)
+        zkratky = self.html.split('<div class="quick">')[1].split('</div>')[0]
+        self.assertEqual(re.findall(r'href="#([^"]+)">([^<]+)</a>', zkratky),
+                         [('nahoru', 'Úvod'), ('bio', 'Bio'), ('oceneni', 'Ocenění'),
+                          ('program', 'Termíny'), ('nabidka', 'Spolupráce')])
         menu = self.html.split('<nav id="menu"')[1].split('</nav>')[0]
         self.assertEqual(re.findall(r'href="#([^"]+)"', menu),
                          re.findall(r'<(?:body|section|footer) id="([^"]+)"', self.html))
