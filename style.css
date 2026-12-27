@@ -293,14 +293,14 @@ footer small{margin:45px 0 20px}
   }
   @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
     .bottom-bar{
-      background:rgba(6,12,19,.68);
+      background:rgba(6,12,19,.63);
       -webkit-backdrop-filter:blur(20px) saturate(145%);
       backdrop-filter:blur(20px) saturate(145%);
     }
   }
   /* Safari pod lištou používá jednolitý podklad. Sklo na něj plynule navazuje. */
   @supports (-webkit-touch-callout:none){
-    .bottom-bar{background:linear-gradient(rgba(6,12,19,.68) 10%,var(--toolbar-bg) calc(100% - var(--safe-bottom)))}
+    .bottom-bar{background:linear-gradient(rgba(6,12,19,.63) 10%,var(--toolbar-bg) calc(100% - var(--safe-bottom)))}
   }
   @media(prefers-reduced-transparency:reduce){
     .bottom-bar{background:var(--toolbar-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
