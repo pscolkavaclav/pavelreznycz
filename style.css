@@ -239,7 +239,6 @@ footer img{max-width:560px;margin:0 auto 20px}
 footer small{margin:45px 0 20px}
 .mail{font-size:clamp(27px,3vw,42px);line-height:1.15;margin:0 0 24px;color:var(--accent)}
 @media(max-width:740px){
-  footer{padding-bottom:100px}
   .mail{font-size:min(7vw,32px)}
 }
 
@@ -269,14 +268,36 @@ footer small{margin:45px 0 20px}
 .dates time{width:auto;font-size:14px;font-weight:600}
 .dates a{color:var(--accent);font-weight:600}
 .dates a,.dates span{grid-area:1/2/3/3;text-align:right;font-size:15px;padding:10px 0}
-@media(max-width:490px){
-  .social{gap:4px;left:8px}
-  .social a{width:40px}
-  .dock{gap:4px;right:8px}
-  .dock summary{padding:9px 10px;gap:3px;font-size:15px}
+.domain{display:none}
+@media(max-width:740px){
+  :root{
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    --dock-space:calc(120px + var(--safe-bottom));
+    scroll-padding-bottom:var(--dock-space);
+  }
+  footer{padding-bottom:calc(var(--dock-space) + 24px)}
+  .bottom-bar{
+    position:fixed;bottom:0;left:0;right:0;width:100%;z-index:4;
+    display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:10px;
+    padding:10px max(2.5vw,env(safe-area-inset-right)) calc(10px + var(--safe-bottom)) max(2.5vw,env(safe-area-inset-left));
+    background:rgba(5,11,14,.95);
+    -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+    --size:clamp(34px,10.5vw,44px);
+  }
+  .social,.dock{position:static;gap:clamp(4px,1.6vw,8px)}
+  .social a{width:var(--size);box-shadow:none}
+  .social svg>circle:first-of-type{fill:#d8b377}
+  .social [stroke="white"]{stroke:#050b0e}
+  .social [fill="white"]{fill:#050b0e}
+  .dock summary{
+    height:var(--size);padding:0 clamp(8px,2.7vw,15px);gap:4px;
+    font-size:clamp(14px,3.8vw,16px);box-shadow:none;
+  }
   .dock summary:after{margin:0}
   .dock summary svg,.dock summary i{display:none}
-}
-@media(max-width:340px){
-  .dock summary{padding-inline:7px;font-size:14px}
+  .dock details>div{right:12px;max-height:calc(100dvh - var(--dock-space) - var(--bar) - 12px)}
+  .domain{
+    grid-column:1/-1;display:block;margin:auto;background:#192125;padding:0 15px;border-radius:99px;
+    font-size:13px;line-height:28px;color:#edf0f2;
+  }
 }
