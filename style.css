@@ -270,13 +270,14 @@ footer small{margin:45px 0 20px}
 .dates a,.dates span{grid-area:1/2/3/3;text-align:right;font-size:15px;padding:10px 0}
 @media(max-width:740px){
   :root{
+    --toolbar-bg:#101a25;
     --safe-bottom:env(safe-area-inset-bottom,0px);
     --dock-padding:10px;
     --dock-space:calc(62px + 2 * var(--dock-padding) + var(--safe-bottom));
     scroll-padding-bottom:var(--dock-space);
   }
   /* Podklad pro místa, kde Safari vykresluje vlastní ovládání. */
-  body{background-color:#101a25}
+  body{background-color:var(--toolbar-bg)}
   footer{padding-bottom:calc(var(--dock-space) + 24px)}
   .bottom-bar{
     position:fixed;bottom:0;left:0;right:0;width:100%;z-index:4;
@@ -297,8 +298,12 @@ footer small{margin:45px 0 20px}
       backdrop-filter:blur(20px) saturate(145%);
     }
   }
+  /* Safari pod lištou používá jednolitý podklad. Sklo na něj plynule navazuje. */
+  @supports (-webkit-touch-callout:none){
+    .bottom-bar{background:linear-gradient(rgba(6,12,19,.68) 10%,var(--toolbar-bg) calc(100% - var(--safe-bottom)))}
+  }
   @media(prefers-reduced-transparency:reduce){
-    .bottom-bar{background:var(--dark);-webkit-backdrop-filter:none;backdrop-filter:none}
+    .bottom-bar{background:var(--toolbar-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
   }
   .social,.dock{position:static;gap:clamp(4px,1.6vw,8px)}
   .social a{width:var(--size)}
