@@ -275,34 +275,30 @@ footer small{margin:45px 0 20px}
     --dock-space:calc(62px + 2 * var(--dock-padding) + var(--safe-bottom));
     scroll-padding-bottom:var(--dock-space);
   }
+  /* Podklad pro místa, kde Safari vykresluje vlastní ovládání. */
+  body{background-color:#101a25}
   footer{padding-bottom:calc(var(--dock-space) + 24px)}
   .bottom-bar{
-    position:fixed;bottom:var(--safe-bottom);left:0;right:0;width:100%;z-index:4;
+    position:fixed;bottom:0;left:0;right:0;width:100%;z-index:4;
     display:grid;grid-template-columns:1fr auto;align-items:center;
     padding-block:var(--dock-padding);
     padding-right:max(2.5vw,env(safe-area-inset-right));
     padding-left:max(2.5vw,env(safe-area-inset-left));
     --size:clamp(34px,10.5vw,44px);
-  }
-  /* Jedna skleněná plocha i pod bezpečným okrajem iPhonu. */
-  .bottom-bar::before{
-    content:"";position:absolute;inset:0 0 calc(-1 * var(--safe-bottom));z-index:-1;pointer-events:none;
+    /* Sklo patří přímo na pevnou lištu až k okraji. Ikony zůstávají nad bezpečnou zónou. */
+    border-bottom:var(--safe-bottom) solid transparent;
     background:var(--dark);
     box-shadow:inset 0 1px #ffffff18;
   }
   @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
-    .bottom-bar::before{
+    .bottom-bar{
       background:rgba(6,12,19,.68);
       -webkit-backdrop-filter:blur(20px) saturate(145%);
       backdrop-filter:blur(20px) saturate(145%);
     }
   }
-  /* V Safari prodloužit jen sklo pod ovládání prohlížeče, bez tmavého přechodu. */
-  @supports (-webkit-touch-callout:none){
-    .bottom-bar::before{bottom:calc(100svh - 100lvh - 100% - var(--safe-bottom))}
-  }
   @media(prefers-reduced-transparency:reduce){
-    .bottom-bar::before{background:var(--dark);-webkit-backdrop-filter:none;backdrop-filter:none}
+    .bottom-bar{background:var(--dark);-webkit-backdrop-filter:none;backdrop-filter:none}
   }
   .social,.dock{position:static;gap:clamp(4px,1.6vw,8px)}
   .social a{width:var(--size)}
