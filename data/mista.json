@@ -8,5 +8,20 @@
     "ulice": "Palackého náměstí 30",
     "mesto": "Plzeň",
     "psc": "301 00"
+  },
+  "Lidový dům Blovice": {
+    "ulice": "Bělohrobského 78",
+    "mesto": "Blovice",
+    "psc": "336 01"
+  },
+  "Parkhotel Plzeň": {
+    "ulice": "U Borského parku 2791/31",
+    "mesto": "Plzeň",
+    "psc": "301 00"
+  },
+  "Kalikovský mlýn – Letní scéna": {
+    "ulice": "Radčická 60/40",
+    "mesto": "Plzeň",
+    "psc": "301 00"
   }
 }
