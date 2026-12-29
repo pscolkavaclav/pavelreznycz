@@ -57,6 +57,9 @@ summary:after{content:"+";float:right}
 .button:hover{background:white;color:#111;text-decoration:none}
 .about{display:grid;grid-template-columns:38% auto;align-items:center;gap:8%}
 blockquote{font:italic 400 clamp(27px,3vw,42px)/1.15 var(--serif);margin:0 0 24px}
+#bio blockquote{font-size:clamp(19px,2vw,25px);line-height:1.45;color:#ffefc5;margin:28px 0 0;padding-left:clamp(14px,2vw,24px);border-left:2px solid #d2ab78}
+#bio blockquote p{color:inherit;margin:0 0 14px}
+#bio blockquote p:last-child{margin-bottom:0}
 @media(max-width:740px){
   section,footer{padding:48px 0}
   .about,article{display:block}
