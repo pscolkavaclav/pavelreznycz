@@ -140,30 +140,24 @@ header{background:var(--dark);padding-bottom:clamp(26px,3vw,38px)}
 .dots button:before{content:"";width:7px;height:7px;border-radius:50%;background:#ffffff87;box-shadow:0 1px 4px #0009}
 .dots button:hover:before{background:white}
 .dots button[aria-current]:before{background:var(--accent);width:10px;height:10px}
-@media(max-width:740px){
-  .stage{height:clamp(395px,56svh,610px)}
-  .stage:after{background:linear-gradient(transparent 23%,#060c1380 52%,var(--dark) 99%)}
-  .stage img{object-position:65% 40%}
-  .stage figure:nth-child(2) img{object-position:center}
-  .stage figure:nth-child(3) img{object-position:44% center}
-  .intro{inset:auto 0 92px;transform:none}
+/* Na telefonu je fotografie samostatná: text ani ovládání nezakrývají tváře. */
+@media(max-width:740px), (max-width:950px) and (pointer:coarse){
+  .stage{height:auto;display:flex;flex-direction:column;padding-bottom:26px}
+  .stage:after{display:none}
+  .slides{position:relative;inset:auto;height:min(66.67vw,440px)}
+  .stage img{object-fit:contain;background:var(--dark)}
+  .controls{position:static;margin:4px 6% 0;flex-direction:column;gap:0}
+  .production{margin:0;text-align:center}
+  .dots button{width:min(24px,7.8vw)}
+  .intro{position:static;transform:none;padding:8px 12px 0}
+  .intro h1{font-size:clamp(42px,13.5vw,88px);margin-top:4px}
   .intro h1:after{width:clamp(135px,41vw,186px);margin-top:3px}
   .tag,.production,.bill-head a,.shows a,.shows .past{font-size:11px;letter-spacing:.08em}
   .tag{letter-spacing:.2em}
-  .controls{bottom:38px;gap:8px}
-}
-@media(max-width:600px){
-  .intro{bottom:100px}
   .tickets{margin-top:8px;padding:12px 18px 8px;font-size:14px}
-  .controls{bottom:18px;flex-direction:column;gap:3px}
-  .production{margin:0;text-align:center}
-  .dots button{width:min(24px,7.8vw)}
 }
-@media(min-width:560px) and (max-width:740px) and (orientation:landscape){
-  .stage:after{background:linear-gradient(90deg,#030812df,transparent 70%),linear-gradient(transparent 55%,var(--dark))}
-  .slides img{object-position:48% 40%}
-  .intro{left:3%;right:auto}
-  .intro h1{font-size:9vw}
+@media(max-width:740px) and (orientation:landscape), (max-width:950px) and (pointer:coarse) and (orientation:landscape){
+  .slides{height:min(66.67vw,62svh,440px)}
 }
 
 /* === Nejbližší termíny pod galerií === */
